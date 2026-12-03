@@ -1,0 +1,6 @@
+{
+  "name": "MetaTrader 5 Web Terminal",
+  "description": "Mobile-first and desktop forex trading terminal with live market quotes, interactive candlestick charts, one-click order execution, trade management, account history, and trading channels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

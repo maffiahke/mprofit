@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#ffffff"/>
+  <defs>
+    <clipPath id="flatTopBottom">
+      <rect x="0" y="42.10" width="512" height="427.80"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#flatTopBottom)">
+    <path d="M 232.54 83.50 A 172.50 172.50 0 0 0 232.54 428.50" fill="none" stroke="#d9483b" stroke-width="115.00"/>
+    <path d="M 279.46 83.50 A 172.50 172.50 0 0 1 279.46 428.50" fill="none" stroke="#2979e8" stroke-width="115.00"/>
+  </g>
+  <path d="M 256 256 L 256 42.10" fill="none" stroke="#a9b1b5" stroke-width="46.00" stroke-linecap="butt"/>
+  <path d="M 256 256 L 359.50 359.50" fill="none" stroke="#a9b1b5" stroke-width="46.00" stroke-linecap="round"/>
+</svg>

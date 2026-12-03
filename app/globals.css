@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-roboto-condensed), var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  --font-condensed: var(--font-roboto-condensed), var(--font-roboto), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    background-color: #ffffff;
+    color: #111827;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+/* Hide scrollbars on horizontal tab strips (MT5 trade bar) */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Dotted leader line matching MT5 Trade & History summary rows */
+.dotted-leader {
+  flex: 1 1 auto;
+  height: 3px;
+  margin: 0 10px 4px 10px;
+  background-image: radial-gradient(circle, #e5e7eb 1.15px, transparent 1.15px);
+  background-position: left bottom;
+  background-size: 9px 3px;
+  background-repeat: repeat-x;
+  align-self: flex-end;
+}
