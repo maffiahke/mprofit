@@ -91,6 +91,7 @@ export function TradingTerminal() {
       fullName: trader.fullName,
       brokerServer: trader.brokerServer,
       balance: typeof trader.balance === 'number' ? trader.balance : 0,
+      winRate: trader.winRate ?? null,
     });
 
     setAccounts((prev) => {
@@ -105,6 +106,7 @@ export function TradingTerminal() {
         accountType: trader.accountMode,
         leverage: trader.leverage,
         currency: 'USD',
+        winRate: trader.winRate ?? null,
       };
       if (exists) {
         return prev.map((a) => (a.accountNumber === trader.accountNumber ? newAcc : a));
@@ -133,6 +135,7 @@ export function TradingTerminal() {
         fullName: acc.clientName,
         brokerServer: acc.server,
         balance: acc.balance,
+        winRate: acc.winRate ?? null,
       });
     } else {
       switchAccountNumber(acc.accountNumber, acc.server);

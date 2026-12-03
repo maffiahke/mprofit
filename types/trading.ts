@@ -80,6 +80,12 @@ export interface Position {
   swap: number;
   commission: number;
   comment?: string;
+  /** Internal outcome-control assignment (admin win-rate feature). */
+  rigged?: 'win' | 'loss';
+  /** Ticks remaining until the rigged outcome is enforced. */
+  rigHold?: number;
+  /** Synthetic exit distance (in price units) when the market is uncooperative. */
+  rigPoints?: number;
 }
 
 export interface PendingOrder {

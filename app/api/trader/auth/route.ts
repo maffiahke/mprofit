@@ -94,6 +94,7 @@ export async function POST(req: NextRequest) {
         leverage: trader.leverage,
         kycVerified: trader.kycVerified,
         status: trader.status,
+        winRate: trader.winRate ?? null,
       },
     });
   } catch {

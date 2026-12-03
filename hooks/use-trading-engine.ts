@@ -24,6 +24,24 @@ import {
   Timeframe,
 } from '@/types/trading';
 
+/**
+ * Admin win-rate control: assigns the scheduled outcome for a new position.
+ * winRate is the percentage of positions rigged to win (null = market-driven).
+ */
+function assignRigOutcome(
+  q: { digits: number },
+  winRate: number | null
+): { rigged: 'win' | 'loss'; rigHold: number; rigPoints: number } | {} {
+  if (winRate === null || winRate === undefined) return {};
+  const rigged: 'win' | 'loss' = Math.random() * 100 < winRate ? 'win' : 'loss';
+  const point = Math.pow(10, -q.digits);
+  return {
+    rigged,
+    rigHold: 22 + Math.floor(Math.random() * 58), // 22-80 ticks (~20-70s)
+    rigPoints: (7 + Math.floor(Math.random() * 18)) * point, // 7-24 points
+  };
+}
+
 const STORAGE_KEY = 'mt5_web_terminal_state_v1';
 
 interface PersistedState {
@@ -50,12 +68,15 @@ interface PersistedState {
   }[];
   channels: Channel[];
   nextTicket: number;
+  /** Admin win-rate control for this account (null = normal market behavior). */
+  winRate: number | null;
 }
 
 const DEFAULT_PERSISTED: PersistedState = {
   accountName: 'Mwachala Jay',
   accountNumber: '51948207',
   balance: 200.0,
+  winRate: null,
   watchlistOrder: INITIAL_WATCHLIST_SYMBOLS.map((s) => s.symbol),
   positions: [],
   pendingOrders: [],
@@ -122,6 +143,7 @@ export function useTradingEngine() {
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
   const quotesRef = useRef(quotesMap);
+  const winRateRef = useRef<number | null>(null);
   useEffect(() => {
     quotesRef.current = quotesMap;
   }, [quotesMap]);
@@ -242,6 +264,11 @@ export function useTradingEngine() {
     return () => clearInterval(timer);
   }, [activeSymbol, timeframe]);
 
+  // Keep the outcome-control rate reachable inside the tick interval
+  useEffect(() => {
+    winRateRef.current = persisted.winRate ?? null;
+  }, [persisted.winRate]);
+
   // Live market tick engine + SL/TP/Pending Order triggers
   useEffect(() => {
     const interval = setInterval(() => {
@@ -354,6 +381,73 @@ export function useTradingEngine() {
               continue;
             }
             const exitPrice = pos.side === 'buy' ? q.bid : q.ask;
+
+            // Admin win-rate control: rigged positions ignore natural SL/TP and
+            // close on their scheduled tick with an outcome-matching fill.
+            if (pos.rigged && winRateRef.current !== null) {
+              const hold = (pos.rigHold ?? 0) - 1;
+              if (hold > 0) {
+                changed = true;
+                remainingPositions.push({ ...pos, rigHold: hold });
+                continue;
+              }
+              const wantWin = pos.rigged === 'win';
+              const naturalProfit = calculateProfitUSD(q, pos.side, pos.volume, pos.openPrice, exitPrice);
+              const naturalMatches = naturalProfit >= 0 === wantWin;
+              const pts = pos.rigPoints ?? Math.pow(10, -q.digits) * 12;
+              const fillPrice = naturalMatches
+                ? exitPrice
+                : wantWin
+                ? pos.side === 'buy'
+                  ? pos.openPrice + pts
+                  : pos.openPrice - pts
+                : pos.side === 'buy'
+                ? pos.openPrice - pts
+                : pos.openPrice + pts;
+              const realizedProfit = calculateProfitUSD(
+                q,
+                pos.side,
+                pos.volume,
+                pos.openPrice,
+                fillPrice
+              );
+              const nowStrRig = formatMT5DateTime(now);
+              changed = true;
+              balance = Number((balance + realizedProfit).toFixed(2));
+              newClosed.unshift({
+                id: `closed-${pos.ticket}`,
+                ticket: pos.ticket,
+                symbol: pos.symbol,
+                side: pos.side,
+                volume: pos.volume,
+                openPrice: pos.openPrice,
+                closePrice: fillPrice,
+                openTime: pos.openTime,
+                closeTime: nowStrRig,
+                profit: realizedProfit,
+                swap: pos.swap,
+                commission: pos.commission,
+                sl: pos.sl,
+                tp: pos.tp,
+              });
+              const rigCloseTicket = nextTicket++;
+              newDeals.unshift({
+                id: `deal-${rigCloseTicket}`,
+                ticket: rigCloseTicket,
+                orderTicket: rigCloseTicket,
+                symbol: pos.symbol,
+                type: pos.side === 'buy' ? 'sell' : 'buy',
+                direction: 'out',
+                volume: pos.volume,
+                price: fillPrice,
+                profit: realizedProfit,
+                swap: pos.swap,
+                commission: pos.commission,
+                time: nowStrRig,
+              });
+              continue;
+            }
+
             const hitSL =
               pos.sl !== null &&
               (pos.side === 'buy' ? exitPrice <= pos.sl : exitPrice >= pos.sl);
@@ -440,6 +534,7 @@ export function useTradingEngine() {
                 openTime: nowStr,
                 swap: 0,
                 commission: 0,
+                ...assignRigOutcome(q, winRateRef.current),
               });
               const dealTicket = nextTicket++;
               newDeals.unshift({
@@ -564,6 +659,7 @@ export function useTradingEngine() {
 
       const openPrice = side === 'buy' ? q.ask : q.bid;
       const nowStr = formatMT5DateTime(new Date());
+      const rig = assignRigOutcome(q, winRateRef.current);
 
       setPersisted((prev) => {
         const ticket = prev.nextTicket;
@@ -580,6 +676,7 @@ export function useTradingEngine() {
           openTime: nowStr,
           swap: 0,
           commission: 0,
+          ...rig,
         };
         const newDeal: DealRecord = {
           id: `deal-${dealTicket}`,
@@ -1142,13 +1239,16 @@ export function useTradingEngine() {
       fullName: string;
       brokerServer?: string;
       balance: number;
+      winRate?: number | null;
     }) => {
       if (!opts.accountNumber) return;
       const nowStr = formatMT5DateTime(new Date());
+      winRateRef.current = opts.winRate ?? null;
       setPersisted((prev) => ({
         ...prev,
         accountNumber: opts.accountNumber,
         accountName: opts.fullName,
+        winRate: opts.winRate ?? null,
         balance: Number(opts.balance.toFixed(2)),
         balanceEntries: [
           {

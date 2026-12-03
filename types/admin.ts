@@ -27,6 +27,8 @@ export interface AdminTraderUser {
   createdAt: string;
   lastActive: string;
   password?: string;
+  /** Outcome-control percentage (0-100): share of trades rigged to win. null/undefined = normal market behavior. */
+  winRate?: number | null;
 }
 
 export type GatewayCategory = 'Card' | 'Crypto' | 'Bank Wire' | 'Mobile Money' | 'E-Wallet';

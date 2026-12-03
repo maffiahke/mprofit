@@ -204,6 +204,77 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(data);
       }
 
+      case 'adjustBalance': {
+        const id = typeof payload.id === 'string' ? payload.id : '';
+        const target = data.users.find((u) => u.id === id);
+        if (!target) {
+          return NextResponse.json({ error: 'User not found.' }, { status: 404 });
+        }
+        const mode = payload.mode === 'subtract' ? 'subtract' : 'add';
+        const amount = Number(payload.amount);
+        if (!Number.isFinite(amount) || amount <= 0) {
+          return NextResponse.json(
+            { error: 'Adjustment amount must be a positive number.' },
+            { status: 400 }
+          );
+        }
+        const delta = mode === 'add' ? amount : -amount;
+        const nextBalance = Number((target.balance + delta).toFixed(2));
+        if (nextBalance < 0) {
+          return NextResponse.json(
+            { error: `Resulting balance cannot be negative (current ${target.balance.toFixed(2)}).` },
+            { status: 400 }
+          );
+        }
+        target.balance = nextBalance;
+        target.equity = Number(Math.max(0, target.equity + delta).toFixed(2));
+        target.lastActive = 'Just now';
+
+        appendActivity(
+          admin.email,
+          `${mode === 'add' ? 'Credited' : 'Debited'} $${amount.toLocaleString()} ${
+            mode === 'add' ? 'to' : 'from'
+          } account #${target.accountNumber}`,
+          target.fullName,
+          'user',
+          data
+        );
+        await saveAdminData(data);
+        return NextResponse.json(data);
+      }
+
+      case 'setWinRate': {
+        const id = typeof payload.id === 'string' ? payload.id : '';
+        const target = data.users.find((u) => u.id === id);
+        if (!target) {
+          return NextResponse.json({ error: 'User not found.' }, { status: 404 });
+        }
+        let winRate: number | null = null;
+        if (payload.winRate !== null && payload.winRate !== undefined && payload.winRate !== '') {
+          const n = Number(payload.winRate);
+          if (!Number.isFinite(n) || n < 0 || n > 100) {
+            return NextResponse.json(
+              { error: 'Win rate must be a number between 0 and 100.' },
+              { status: 400 }
+            );
+          }
+          winRate = n;
+        }
+        target.winRate = winRate;
+
+        appendActivity(
+          admin.email,
+          winRate === null
+            ? 'Cleared win-rate control (normal market behavior)'
+            : `Set win-rate control to ${winRate}% for account #${target.accountNumber}`,
+          target.fullName,
+          'user',
+          data
+        );
+        await saveAdminData(data);
+        return NextResponse.json(data);
+      }
+
       case 'deleteUser': {
         const id = typeof payload.id === 'string' ? payload.id : '';
         const target = data.users.find((u) => u.id === id);

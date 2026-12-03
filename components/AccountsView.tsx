@@ -68,6 +68,8 @@ export interface AccountProfile {
   currency: string;
   /** Balance from the admin-registered account (set when logging in with credentials). */
   balance?: number;
+  /** Admin win-rate control (percentage of trades rigged to win). */
+  winRate?: number | null;
 }
 
 interface AccountsViewProps {
