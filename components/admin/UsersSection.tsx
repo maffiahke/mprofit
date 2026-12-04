@@ -89,6 +89,7 @@ export function UsersSection({ users, brokers, busy, onAction }: UsersSectionPro
   const [newPassword, setNewPassword] = useState('Trader@2026');
 
   // Edit form state
+  const [editFullName, setEditFullName] = useState('');
   const [editBrokerName, setEditBrokerName] = useState('JustMarkets');
   const [editAccountMode, setEditAccountMode] = useState<TraderAccountMode>('Real');
   const [editBalance, setEditBalance] = useState('0');
@@ -190,6 +191,7 @@ export function UsersSection({ users, brokers, busy, onAction }: UsersSectionPro
 
   const openEdit = (user: AdminTraderUser) => {
     setEditingUser(user);
+    setEditFullName(user.fullName);
     setEditBrokerName(user.brokerName);
     setEditAccountMode(user.accountMode);
     setEditBalance(String(user.balance));
@@ -230,6 +232,7 @@ export function UsersSection({ users, brokers, busy, onAction }: UsersSectionPro
     if (!editingUser) return;
     await onAction('updateUser', {
       id: editingUser.id,
+      fullName: editFullName.trim() || editingUser.fullName,
       brokerName: editBrokerName,
       accountMode: editAccountMode,
       balance: parseFloat(editBalance) || 0,
@@ -812,6 +815,18 @@ export function UsersSection({ users, brokers, busy, onAction }: UsersSectionPro
               </button>
             </div>
             <form onSubmit={handleSaveEdit} className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  value={editFullName}
+                  onChange={(e) => setEditFullName(e.target.value)}
+                  placeholder="Trader full name"
+                  className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1D4ED8]"
+                />
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">Broker</label>
