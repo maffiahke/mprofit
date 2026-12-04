@@ -119,6 +119,7 @@ const BROKER_SPECS: BrokerSpec[] = [
   ['Eightcap Ltd', 'Eightcap', '#6d28d9', 'Australia / UK', 'LD4, Hedge', ['Eightcap-Demo', 'Eightcap-Live']],
   ['Fusion Markets Pty Ltd', 'FusionMarkets', '#0d9488', 'Australia', 'NY4, Hedge', ['Fusion-Demo', 'Fusion-Live']],
   ['BlackBull Markets Ltd', 'BlackBull', '#111827', 'New Zealand', 'LD4, Hedge', ['BlackBull-Live', 'BlackBull-Demo']],
+  ['Xellion Markets Ltd', 'Xellion', '#6d28d9', 'Seychelles / Mauritius', 'LD4, Hedge', ['Xellion', 'Xellion-Demo', 'Xellion-Live']],
   ['TradeMax Global Markets', 'TMGM', '#b45309', 'Australia / Vanuatu', 'LD4, Hedge', ['TMGM-Demo', 'TMGM-Live']],
   ['PU Prime Ltd', 'PUPrime', '#1d4ed8', 'Mauritius / Seychelles', 'LD4, Hedge', ['PUPrime', 'PUPrime-Demo', 'PUPrime-Live']],
   ['PU Prime Trading Pty Ltd', 'PUPrimeTrading', '#1d4ed8', 'South Africa', 'AF1, Hedge', ['PUPrimeTrading', 'PUPrimeTrading-Demo', 'PUPrimeTrading-Live']],

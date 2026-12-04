@@ -169,8 +169,21 @@ export function AccountsView({
   const [certificateNames, setCertificateNames] = useState<string[]>([]);
   const certificateInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Never undefined: if no profile matches (session restoring, deleted
+  // account, fresh state) render a safe placeholder card instead of crashing.
   const activeAccount =
-    accounts.find((a) => a.accountNumber === normalizedActive) || accounts[0];
+    accounts.find((a) => a.accountNumber === normalizedActive) ||
+    accounts[0] || ({
+      id: 'acc-fallback',
+      clientName: 'Trader',
+      brokerCompany: 'Just Global Markets Ltd.',
+      accountNumber: normalizedActive || '—',
+      server: '—',
+      regionLabel: 'Global',
+      accountType: 'Real',
+      leverage: '1:500',
+      currency: 'USD',
+    } as AccountProfile);
   const secondaryAccounts = accounts.filter(
     (a) => a.accountNumber !== activeAccount.accountNumber
   );

@@ -664,6 +664,7 @@ function createInitialAdminData(): AdminDashboardData {
     ['FxPro', 'fxpro.com'],
     ['FXPROGlobal', 'fxpro.com'],
     ['EFXPro', 'efxpro.com'],
+    ['Xellion', 'xellion.com'],
   ];
   for (const [entity, base] of entityServers) {
     brokers.push({
