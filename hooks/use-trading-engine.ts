@@ -77,40 +77,20 @@ interface PersistedState {
 }
 
 const DEFAULT_PERSISTED: PersistedState = {
-  accountName: 'Mwachala Jay',
-  accountNumber: '51948207',
-  balance: 200.0,
+  // No account is connected until the trader signs in with admin-issued
+  // credentials; the terminal stays behind the login gate until then.
+  accountName: '',
+  accountNumber: '',
+  balance: 0,
   winRate: null,
-  brokerServer: 'JustMarkets-Demo2',
+  brokerServer: '',
   accountMode: 'Demo',
   watchlistOrder: INITIAL_WATCHLIST_SYMBOLS.map((s) => s.symbol),
   positions: [],
   pendingOrders: [],
   closedPositions: [],
-  balanceEntries: [
-    {
-      id: 'dep-initial',
-      type: 'Deposit',
-      time: '2026.12.02 08:31:45',
-      amount: 200.0,
-    },
-  ],
-  deals: [
-    {
-      id: 'deal-initial',
-      ticket: 100001,
-      orderTicket: 100001,
-      symbol: 'Balance',
-      type: 'balance',
-      direction: 'balance',
-      volume: 0,
-      price: 0,
-      profit: 200.0,
-      swap: 0,
-      commission: 0,
-      time: '2026.12.02 08:31:45',
-    },
-  ],
+  balanceEntries: [],
+  deals: [],
   ordersHistory: [],
   channels: INITIAL_CHANNELS,
   nextTicket: 1048291,
@@ -1145,6 +1125,20 @@ export function useTradingEngine() {
     showToast('Demo account reset to 200.00 USD', 'info');
   }, [showToast]);
 
+  const logoutTraderAccount = useCallback(() => {
+    setPersisted((prev) => ({
+      ...DEFAULT_PERSISTED,
+      watchlistOrder: prev.watchlistOrder,
+      channels: prev.channels,
+      messages: undefined,
+    }) as PersistedState);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  }, []);
+
   const addSymbolToWatchlist = useCallback(
     (symbol: string) => {
       setPersisted((prev) => {
@@ -1250,6 +1244,8 @@ export function useTradingEngine() {
       balance: number;
       winRate?: number | null;
       accountMode?: 'Real' | 'Demo';
+      /** Restore a persisted session: update fields without logging new entries. */
+      silent?: boolean;
     }) => {
       if (!opts.accountNumber) return;
       const nowStr = formatMT5DateTime(new Date());
@@ -1262,33 +1258,37 @@ export function useTradingEngine() {
         brokerServer: opts.brokerServer || prev.brokerServer,
         accountMode: opts.accountMode || prev.accountMode,
         balance: Number(opts.balance.toFixed(2)),
-        balanceEntries: [
-          {
-            id: `dep-${prev.nextTicket}`,
-            type: 'Deposit',
-            time: nowStr,
-            amount: Number(opts.balance.toFixed(2)),
-          },
-          ...prev.balanceEntries,
-        ],
-        deals: [
-          {
-            id: `deal-${prev.nextTicket}`,
-            ticket: prev.nextTicket,
-            orderTicket: prev.nextTicket,
-            symbol: 'Balance',
-            type: 'balance',
-            direction: 'balance',
-            volume: 0,
-            price: 0,
-            profit: Number(opts.balance.toFixed(2)),
-            swap: 0,
-            commission: 0,
-            time: nowStr,
-          },
-          ...prev.deals,
-        ],
-        nextTicket: prev.nextTicket + 1,
+        balanceEntries: opts.silent
+          ? prev.balanceEntries
+          : [
+              {
+                id: `dep-${prev.nextTicket}`,
+                type: 'Deposit',
+                time: nowStr,
+                amount: Number(opts.balance.toFixed(2)),
+              },
+              ...prev.balanceEntries,
+            ],
+        deals: opts.silent
+          ? prev.deals
+          : [
+              {
+                id: `deal-${prev.nextTicket}`,
+                ticket: prev.nextTicket,
+                orderTicket: prev.nextTicket,
+                symbol: 'Balance',
+                type: 'balance',
+                direction: 'balance',
+                volume: 0,
+                price: 0,
+                profit: Number(opts.balance.toFixed(2)),
+                swap: 0,
+                commission: 0,
+                time: nowStr,
+              },
+              ...prev.deals,
+            ],
+        nextTicket: opts.silent ? prev.nextTicket : prev.nextTicket + 1,
       }));
       showToast(
         `Connected to #${opts.accountNumber} · ${opts.fullName}${
@@ -1351,6 +1351,7 @@ export function useTradingEngine() {
     cancelPendingOrder,
     depositFunds,
     connectTraderAccount,
+    logoutTraderAccount,
     resetDemoAccount,
     addSymbolToWatchlist,
     removeSymbolFromWatchlist,

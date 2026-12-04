@@ -127,8 +127,7 @@ export function AccountsView({
   onResetAccount,
   isDesktopPanel = false,
 }: AccountsViewProps) {
-  const normalizedActive =
-    activeAccountNumber === '51948207' ? '2002333507' : activeAccountNumber;
+  const normalizedActive = activeAccountNumber;
 
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [modalMode, setModalMode] = useState<

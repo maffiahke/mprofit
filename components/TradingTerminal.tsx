@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowUpDown,
   FilePlus2,
@@ -63,6 +63,7 @@ export function TradingTerminal() {
     updateAccountName,
     switchAccountNumber,
     connectTraderAccount,
+    logoutTraderAccount,
   } = useTradingEngine();
 
   const [activeTab, setActiveTab] = useState<MainTab>('quotes');
@@ -70,7 +71,10 @@ export function TradingTerminal() {
   const [showBrokersView, setShowBrokersView] = useState(false);
   const [showAddSymbolView, setShowAddSymbolView] = useState(false);
   const [showPropertiesSymbol, setShowPropertiesSymbol] = useState<string | null>(null);
-  const [accounts, setAccounts] = useState<AccountProfile[]>(DEFAULT_ACCOUNTS);
+  // Accounts only exist once the trader signs in with admin-issued credentials.
+  const [accounts, setAccounts] = useState<AccountProfile[]>([]);
+  // null while the persisted session is being checked on first paint.
+  const [sessionChecked, setSessionChecked] = useState(false);
   const [desktopPane, setDesktopPane] = useState<
     'charts' | 'trade' | 'history' | 'messages' | 'accounts' | 'brokers' | 'add-symbol'
   >('charts');
@@ -83,12 +87,62 @@ export function TradingTerminal() {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [currentTrader, setCurrentTrader] = useState<AdminTraderUser | null>(null);
 
+  // Restore a persisted trader session (if any) once on first paint.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem('mt5_trader_session_v1');
+      if (raw) {
+        const t = JSON.parse(raw) as AdminTraderUser;
+        if (t && t.accountNumber) {
+          setCurrentTrader(t);
+          connectTraderAccount({
+            accountNumber: t.accountNumber,
+            fullName: t.fullName,
+            brokerServer: t.brokerServer,
+            balance: typeof t.balance === 'number' ? t.balance : 0,
+            winRate: t.winRate ?? null,
+            accountMode: t.accountMode,
+            silent: true,
+          });
+          setAccounts([
+            {
+              id: t.id || 'acc-session',
+              clientName: t.fullName,
+              brokerCompany: t.brokerName
+                ? t.brokerName + ' Financial Services'
+                : 'Just Global Markets Ltd.',
+              accountNumber: t.accountNumber,
+              server: t.brokerServer,
+              regionLabel: t.country || 'Global',
+              accountType: t.accountMode,
+              leverage: t.leverage,
+              currency: 'USD',
+              winRate: t.winRate ?? null,
+            },
+          ]);
+        }
+      }
+    } catch {
+      // Corrupt session — ignore, trader signs in again
+    }
+    setSessionChecked(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // The account currently connected to the engine — drives the drawer, header
   // and messages metadata so they update the moment a new account logs in.
   const activeAccount = accounts.find((a) => a.accountNumber === persisted.accountNumber);
 
   const handleTraderLoginSuccess = (trader: AdminTraderUser) => {
     setCurrentTrader(trader);
+    try {
+      window.localStorage.setItem(
+        'mt5_trader_session_v1',
+        JSON.stringify({ ...trader, loginAt: new Date().toISOString() })
+      );
+    } catch {
+      // Storage unavailable — session simply won't persist
+    }
     // Connect the admin-registered account: name, number, funded balance, server
     connectTraderAccount({
       accountNumber: trader.accountNumber,
@@ -126,6 +180,22 @@ export function TradingTerminal() {
     setShowAddSymbolView(false);
     setShowPropertiesSymbol(null);
     setActiveTab(tab);
+  };
+
+  const handleTraderLogout = () => {
+    try {
+      window.localStorage.removeItem('mt5_trader_session_v1');
+    } catch {
+      // Ignore
+    }
+    setCurrentTrader(null);
+    setAccounts([]);
+    logoutTraderAccount();
+    setShowLoginModal(false);
+    setShowAccountsView(false);
+    setShowBrokersView(false);
+    setShowAddSymbolView(false);
+    setActiveTab('quotes');
   };
 
   const handleAddAccountFromBrokers = (acc: AccountProfile) => {
@@ -311,7 +381,7 @@ export function TradingTerminal() {
                     }
                   }}
                   onOpenDrawer={() => setDrawerOpen(true)}
-                  onLogout={() => setShowLoginModal(true)}
+                  onLogout={handleTraderLogout}
                 />
               )}
             </>
@@ -902,12 +972,12 @@ export function TradingTerminal() {
         )}
       </AnimatePresence>
 
-      {/* Trader Credentials Login Modal */}
+      {/* Trader Credentials Login Modal — mandatory until signed in */}
       <TraderLoginModal
-        isOpen={showLoginModal}
+        isOpen={!sessionChecked || !currentTrader || showLoginModal}
+        mandatory={!currentTrader}
         onClose={() => setShowLoginModal(false)}
         onLoginSuccess={handleTraderLoginSuccess}
-        currentAccountNumber={currentTrader?.accountNumber || persisted.accountNumber}
       />
     </div>
   );

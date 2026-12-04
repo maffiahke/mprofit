@@ -446,15 +446,12 @@ export function BrokersView({ onBack, onAddAccount }: BrokersViewProps) {
         </header>
 
         <div className="flex-1 overflow-y-auto">
-          {/* Open demo / real account rows */}
-          <div className="bg-white">
-            <button
-              type="button"
-              onClick={() => {
-                setServer(selectedBroker.servers[0]);
-                setAuthSheet('demo');
-              }}
-              className="w-full px-4 py-4 flex items-center gap-4 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors border-b border-[#eceff1]"
+          {/* Open demo / real account rows — disabled: accounts are issued
+              exclusively by the administrator through the credentials login */}
+          <div className="bg-white opacity-40 pointer-events-none select-none" aria-disabled="true">
+            <div
+              className="w-full px-4 py-4 flex items-center gap-4 text-left border-b border-[#eceff1]"
+              title="Accounts are issued by your administrator — use the login below"
             >
               <div className="w-11 h-11 rounded-full bg-[#e8f1fd] flex items-center justify-center shrink-0">
                 <GraduationCap className="w-[22px] h-[22px] text-[#1976d2] stroke-[1.8]" />
@@ -468,16 +465,11 @@ export function BrokersView({ onBack, onAddAccount }: BrokersViewProps) {
                 </div>
               </div>
               <ChevronRight className="w-5 h-5 text-[#9e9e9e] stroke-[2] shrink-0" />
-            </button>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setServer(selectedBroker.servers[0]);
-                setAccountTypeLogin('Real');
-                setAuthSheet('login');
-              }}
-              className="w-full px-4 py-4 flex items-center gap-4 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors"
+            <div
+              className="w-full px-4 py-4 flex items-center gap-4 text-left"
+              title="Accounts are issued by your administrator — use the login below"
             >
               <div className="w-11 h-11 rounded-full bg-[#e8f1fd] flex items-center justify-center shrink-0">
                 <TrendingUp className="w-[22px] h-[22px] text-[#1976d2] stroke-[2]" />
@@ -491,7 +483,7 @@ export function BrokersView({ onBack, onAddAccount }: BrokersViewProps) {
                 </div>
               </div>
               <ChevronRight className="w-5 h-5 text-[#9e9e9e] stroke-[2] shrink-0" />
-            </button>
+            </div>
           </div>
 
           {/* Login to an existing account */}

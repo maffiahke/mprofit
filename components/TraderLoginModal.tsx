@@ -2,18 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import {
-  Check,
-  CheckCircle2,
-  Copy,
   Eye,
   EyeOff,
-  KeyRound,
   Lock,
   LogIn,
   Server,
-  ShieldCheck,
   User,
-  Wallet,
   X,
 } from 'lucide-react';
 import { AdminTraderUser } from '@/types/admin';
@@ -23,17 +17,8 @@ interface TraderLoginModalProps {
   onClose: () => void;
   onLoginSuccess: (trader: AdminTraderUser) => void;
   currentAccountNumber?: string;
-}
-
-interface SampleAccount {
-  accountNumber: string;
-  fullName: string;
-  email: string;
-  brokerName: string;
-  brokerServer: string;
-  accountMode: 'Real' | 'Demo';
-  balance: number;
-  samplePassword: string;
+  /** When true the modal cannot be dismissed — login is mandatory. */
+  mandatory?: boolean;
 }
 
 export function TraderLoginModal({
@@ -41,17 +26,16 @@ export function TraderLoginModal({
   onClose,
   onLoginSuccess,
   currentAccountNumber,
+  mandatory = false,
 }: TraderLoginModalProps) {
   const [loginInput, setLoginInput] = useState('');
-  const [passwordInput, setPasswordInput] = useState('Trader@2026');
+  const [passwordInput, setPasswordInput] = useState('');
   const [serverInput, setServerInput] = useState('JustMarkets-Demo2');
   const [showPassword, setShowPassword] = useState(false);
-  const [savePassword, setSavePassword] = useState(true);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Sample accounts loaded from admin API
-  const [sampleAccounts, setSampleAccounts] = useState<SampleAccount[]>([]);
+  // Broker server list (fallback until the admin directory loads)
   const [availableServers, setAvailableServers] = useState<string[]>([
     'JustMarkets-Demo2',
     'JustMarkets-Live',
@@ -74,74 +58,6 @@ export function TraderLoginModal({
     'Deriv-Server-01',
     'Deriv-Demo',
   ]);
-  const [copiedAccount, setCopiedAccount] = useState<string | null>(null);
-
-  // Fetch registered accounts and servers
-  useEffect(() => {
-    if (!isOpen) return;
-    let isMounted = true;
-    fetch('/api/trader/auth')
-      .then((res) => res.json())
-      .then((data: { accounts?: SampleAccount[]; brokers?: { name: string }[] }) => {
-        if (!isMounted) return;
-        if (Array.isArray(data.accounts) && data.accounts.length > 0) {
-          setSampleAccounts(data.accounts);
-          // Default to first account or current
-          if (!loginInput) {
-            const target = currentAccountNumber
-              ? data.accounts.find((a) => a.accountNumber === currentAccountNumber) || data.accounts[0]
-              : data.accounts[0];
-            if (target) {
-              setLoginInput(target.accountNumber);
-              setPasswordInput(target.samplePassword || 'Trader@2026');
-              setServerInput(target.brokerServer);
-            }
-          }
-        }
-        if (Array.isArray(data.brokers) && data.brokers.length > 0) {
-          setAvailableServers(data.brokers.map((b) => b.name));
-        }
-      })
-      .catch(() => {
-        // Fallback default sample accounts
-        setSampleAccounts([
-          {
-            accountNumber: '2002333507',
-            fullName: 'Mwachala Jay',
-            email: 'mwachalajay@gmail.com',
-            brokerName: 'JustMarkets',
-            brokerServer: 'JustMarkets-Demo2',
-            accountMode: 'Demo',
-            balance: 200,
-            samplePassword: 'Trader@2026',
-          },
-          {
-            accountNumber: '2002334189',
-            fullName: 'Daniel Okafor',
-            email: 'd.okafor@meridianfx.io',
-            brokerName: 'JustMarkets',
-            brokerServer: 'JustMarkets-Live',
-            accountMode: 'Real',
-            balance: 14850.4,
-            samplePassword: 'Trader@2026',
-          },
-          {
-            accountNumber: '51084219',
-            fullName: 'Priya Nair',
-            email: 'priya.nair@quantdesk.sg',
-            brokerName: 'Exness',
-            brokerServer: 'Exness-MT5Real12',
-            accountMode: 'Real',
-            balance: 19620.75,
-            samplePassword: 'Trader@2026',
-          },
-        ]);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [isOpen, currentAccountNumber, loginInput]);
 
   if (!isOpen) return null;
 
@@ -184,25 +100,10 @@ export function TraderLoginModal({
     }
   };
 
-  const handleSelectSample = (acc: SampleAccount) => {
-    setLoginInput(acc.accountNumber);
-    setPasswordInput(acc.samplePassword);
-    setServerInput(acc.brokerServer);
-    setErrorMessage(null);
-  };
-
-  const handleCopyCredentials = (acc: SampleAccount, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const text = `Login: ${acc.accountNumber}\nPassword: ${acc.samplePassword}\nServer: ${acc.brokerServer}`;
-    navigator.clipboard?.writeText(text);
-    setCopiedAccount(acc.accountNumber);
-    setTimeout(() => setCopiedAccount(null), 2500);
-  };
-
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3.5 sm:p-4 overflow-y-auto"
-      onClick={onClose}
+      className="fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3.5 sm:p-4 overflow-y-auto"
+      onClick={mandatory ? undefined : onClose}
     >
       <div
         className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xl my-6 animate-in fade-in zoom-in-95 duration-200"
@@ -223,14 +124,16 @@ export function TraderLoginModal({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label="Close modal"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          {!mandatory && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              aria-label="Close modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Form Body */}
@@ -283,14 +186,9 @@ export function TraderLoginModal({
 
           {/* Password Input */}
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-semibold text-slate-700">
-                Password
-              </label>
-              <span className="text-[11px] text-slate-400">
-                Default: <span className="font-mono text-slate-600">Trader@2026</span>
-              </span>
-            </div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Password
+            </label>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
@@ -312,22 +210,6 @@ export function TraderLoginModal({
             </div>
           </div>
 
-          {/* Remember Password Checkbox */}
-          <div className="flex items-center justify-between text-xs text-slate-600">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={savePassword}
-                onChange={(e) => setSavePassword(e.target.checked)}
-                className="w-4 h-4 rounded text-slate-900 border-slate-300 focus:ring-slate-900"
-              />
-              <span>Save password</span>
-            </label>
-            <span className="text-[11px] text-slate-400">
-              Admin-managed credentials
-            </span>
-          </div>
-
           {/* Submit Action */}
           <button
             type="submit"
@@ -342,72 +224,6 @@ export function TraderLoginModal({
             <span>Sign In to Account</span>
           </button>
         </form>
-
-        {/* Quick Sample Accounts (Provided by Admin) */}
-        {sampleAccounts.length > 0 && (
-          <div className="px-5 pb-5 pt-3 bg-slate-50/80 border-t border-slate-100">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5 text-slate-400" />
-                <span>Accounts Given by Admin (1-Click Test)</span>
-              </span>
-              <span className="text-[10px] text-slate-400">Tap to autofill</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
-              {sampleAccounts.map((acc) => {
-                const isSelected = loginInput === acc.accountNumber;
-                return (
-                  <div
-                    key={acc.accountNumber}
-                    onClick={() => handleSelectSample(acc)}
-                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
-                      isSelected
-                        ? 'bg-blue-50/80 border-blue-400 ring-1 ring-blue-300'
-                        : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-100/50'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-xs text-slate-900 truncate">
-                          {acc.fullName}
-                        </span>
-                        <span
-                          className={`px-1.5 py-0.2 rounded text-[9px] font-bold ${
-                            acc.accountMode === 'Real'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-blue-100 text-blue-800'
-                          }`}
-                        >
-                          {acc.accountMode}
-                        </span>
-                      </div>
-                      <div className="text-[11px] font-mono text-slate-600 mt-0.5">
-                        #{acc.accountNumber} · ${acc.balance.toLocaleString()}
-                      </div>
-                      <div className="text-[10px] text-slate-400 truncate">
-                        {acc.brokerName} ({acc.brokerServer})
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={(e) => handleCopyCredentials(acc, e)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors shrink-0"
-                      title="Copy credentials"
-                    >
-                      {copiedAccount === acc.accountNumber ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

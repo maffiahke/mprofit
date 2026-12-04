@@ -108,22 +108,8 @@ export async function POST(req: NextRequest) {
 export async function GET() {
   try {
     const data = await loadAdminData();
-    // Return sample active credentials list so users/reviewers can test easily
-    const accounts = data.users.map((u) => ({
-      id: u.id,
-      accountNumber: u.accountNumber,
-      fullName: u.fullName,
-      email: u.email,
-      brokerName: u.brokerName,
-      brokerServer: u.brokerServer,
-      accountMode: u.accountMode,
-      tier: u.tier,
-      balance: u.balance,
-      equity: u.equity,
-      leverage: u.leverage,
-      samplePassword: u.password || 'Trader@2026',
-    }));
-
+    // Public endpoint: only the server directory is exposed. Trader credentials
+    // and balances are never listed — accounts are accessed per trader login.
     const brokers = data.brokers.map((b) => ({
       id: b.id,
       brokerName: b.brokerName,
@@ -132,10 +118,7 @@ export async function GET() {
       status: b.status,
     }));
 
-    return NextResponse.json({
-      accounts,
-      brokers,
-    });
+    return NextResponse.json({ accounts: [], brokers });
   } catch {
     return NextResponse.json({ accounts: [], brokers: [] }, { status: 500 });
   }
