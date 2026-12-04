@@ -249,8 +249,11 @@ export function useTradingEngine() {
               if (!existing || existing.length === 0) return cPrev;
               const last = existing[existing.length - 1];
               const stepSec = TIMEFRAME_SECONDS[timeframe];
+              // Pin the new bar to the real current timeframe boundary so the
+              // axis never drifts ahead of the actual date/time.
+              const nextTime = Math.floor(Date.now() / 1000 / stepSec) * stepSec;
               const nextCandle: Candle = {
-                time: last.time + stepSec,
+                time: Math.max(nextTime, last.time + stepSec),
                 open: last.close,
                 high: Math.max(last.close, quote.bid),
                 low: Math.min(last.close, quote.bid),

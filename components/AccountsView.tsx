@@ -12,6 +12,9 @@ import {
   QrCode,
   RotateCcw,
   X,
+  ArrowRight,
+  LogOut,
+  Trash2,
 } from 'lucide-react';
 
 // Postage-stamp style certificate with a star rosette, matching the MT5 reference icon.
@@ -80,6 +83,7 @@ interface AccountsViewProps {
   onOpenDrawer: () => void;
   onOpenBrokers: () => void;
   onSwitchAccount: (account: AccountProfile) => void;
+  onDeleteAccount?: (account: AccountProfile) => void;
   onDeposit: (amount: number) => void;
   onResetAccount: () => void;
   isDesktopPanel?: boolean;
@@ -118,6 +122,7 @@ export function AccountsView({
   onOpenDrawer,
   onOpenBrokers,
   onSwitchAccount,
+  onDeleteAccount,
   onDeposit,
   onResetAccount,
   isDesktopPanel = false,
@@ -133,6 +138,35 @@ export function AccountsView({
   const [depositAmount, setDepositAmount] = useState('100');
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [showCertificates, setShowCertificates] = useState(false);
+  const [sheetAcc, setSheetAcc] = useState<AccountProfile | null>(null);
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pressStart = useRef<{ x: number; y: number } | null>(null);
+
+  const clearPress = () => {
+    if (pressTimer.current) {
+      clearTimeout(pressTimer.current);
+      pressTimer.current = null;
+    }
+    pressStart.current = null;
+  };
+
+  const handlePressStart = (acc: AccountProfile) => (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    pressStart.current = { x: e.clientX, y: e.clientY };
+    clearPress();
+    pressTimer.current = setTimeout(() => {
+      pressStart.current = null;
+      pressTimer.current = null;
+      setSheetAcc(acc);
+    }, 450);
+  };
+
+  const handlePressMove = (e: React.PointerEvent) => {
+    if (!pressStart.current) return;
+    const dx = Math.abs(e.clientX - pressStart.current.x);
+    const dy = Math.abs(e.clientY - pressStart.current.y);
+    if (dx > 8 || dy > 8) clearPress();
+  };
   const [certificateNames, setCertificateNames] = useState<string[]>([]);
   const certificateInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -414,7 +448,13 @@ export function AccountsView({
           <div
             key={acc.id}
             onClick={() => onSwitchAccount(acc)}
-            className="bg-white rounded-[16px] shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-slate-100/90 px-4 py-3.5 cursor-pointer hover:border-blue-200 transition-colors"
+            onContextMenu={(e) => e.preventDefault()}
+            onPointerDown={handlePressStart(acc)}
+            onPointerMove={handlePressMove}
+            onPointerUp={clearPress}
+            onPointerCancel={clearPress}
+            onPointerLeave={clearPress}
+            className="bg-white rounded-[16px] shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-slate-100/90 px-4 py-3.5 cursor-pointer hover:border-blue-200 transition-colors select-none"
           >
             <div className="flex items-center gap-3.5">
               <div className="w-[42px] h-[42px] rounded-[4px] bg-[#0b63f6] flex items-center justify-center text-white font-medium text-[18px] tracking-tight shrink-0">
@@ -473,6 +513,100 @@ export function AccountsView({
           </div>
         ))}
       </div>
+
+      {/* Long-press account action sheet (MT5: Login / Properties / Delete) */}
+      {sheetAcc && (
+        <div
+          className="fixed inset-0 z-50 bg-black/45 flex items-end justify-center"
+          onClick={() => setSheetAcc(null)}
+        >
+          <div
+            role="dialog"
+            aria-label={`Account options for ${sheetAcc.accountNumber}`}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl sm:mb-auto sm:mt-[12vh] overflow-hidden shadow-2xl"
+          >
+            {/* drag handle */}
+            <div className="flex justify-center pt-2.5">
+              <div className="w-10 h-1 rounded-full bg-slate-300" />
+            </div>
+
+            {/* header */}
+            <div className="px-5 pt-3 pb-4 flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-10 h-10 rounded bg-[#0b63f6] flex items-center justify-center text-white font-medium text-[16px] tracking-tight shrink-0">
+                  {(sheetAcc.clientName || 'JM').slice(0, 2).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[16px] font-bold text-[#111827] truncate">
+                    {sheetAcc.clientName}
+                  </div>
+                  <div className="text-[13px] text-[#1976d2] truncate">
+                    {sheetAcc.brokerCompany}
+                  </div>
+                  <div className="mt-0.5 text-[13px] text-[#757575] truncate">
+                    {sheetAcc.accountNumber} - {sheetAcc.server}{' '}
+                    {sheetAcc.accountType === 'Demo' && (
+                      <span className="ml-1 px-1.5 py-px rounded bg-[#e6f7ed] text-[#15803d] text-[11px]">
+                        Demo
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSheetAcc(null)}
+                className="p-1.5 -mr-1 rounded-full hover:bg-slate-100 text-[#6b7280] shrink-0"
+                aria-label="Close account options"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* actions */}
+            <div className="pb-4">
+              <button
+                type="button"
+                onClick={() => {
+                  onSwitchAccount(sheetAcc);
+                  setSheetAcc(null);
+                }}
+                className="w-full px-5 h-[52px] flex items-center gap-6 hover:bg-slate-50 active:bg-slate-100 text-left transition-colors"
+              >
+                <ArrowRight className="w-[22px] h-[22px] text-[#5f6368] stroke-[1.8] shrink-0" />
+                <span className="text-[15.5px] font-medium text-[#111827]">Login</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const acc = sheetAcc;
+                  setSheetAcc(null);
+                  handleOpenDetails(acc, 'info');
+                }}
+                className="w-full px-5 h-[52px] flex items-center gap-6 hover:bg-slate-50 active:bg-slate-100 text-left transition-colors"
+              >
+                <Info className="w-[22px] h-[22px] text-[#5f6368] stroke-[1.8] shrink-0" />
+                <span className="text-[15.5px] font-medium text-[#111827]">Properties</span>
+              </button>
+              {onDeleteAccount && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const acc = sheetAcc;
+                    setSheetAcc(null);
+                    onDeleteAccount(acc);
+                  }}
+                  className="w-full px-5 h-[52px] flex items-center gap-6 hover:bg-red-50 active:bg-red-100/60 text-left transition-colors"
+                >
+                  <Trash2 className="w-[22px] h-[22px] text-[#d32f2f] stroke-[1.8] shrink-0" />
+                  <span className="text-[15.5px] font-medium text-[#d32f2f]">Delete</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Deposit / Balance Action Modal */}
       {modalMode === 'deposit' && (

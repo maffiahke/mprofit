@@ -286,8 +286,9 @@ export function generateCandlesForSymbol(
   count = 96
 ): Candle[] {
   const stepSec = TIMEFRAME_SECONDS[timeframe];
-  // Anchor end time around 2026-12-02 09:15:00 UTC for clean screenshot-matched axis labels
-  const baseAnchor = Math.floor(new Date('2026-12-02T09:15:00Z').getTime() / 1000);
+  // Anchor the newest bar to NOW (aligned to the timeframe boundary) so the
+  // time axis always ends at the current date/time.
+  const baseAnchor = Math.floor(Date.now() / 1000 / stepSec) * stepSec;
   const candles: Candle[] = [];
 
   const pipSize = quote.digits === 3 ? 0.01 : quote.digits === 2 ? 0.1 : 0.0001;

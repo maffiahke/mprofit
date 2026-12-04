@@ -151,6 +151,24 @@ export function TradingTerminal() {
     setDesktopPane('accounts');
   };
 
+  const handleDeleteAccount = (acc: AccountProfile) => {
+    if (accounts.length <= 1) return; // keep at least one account
+    setAccounts((prev) => prev.filter((a) => a.accountNumber !== acc.accountNumber));
+    if (acc.accountNumber === persisted.accountNumber) {
+      const fallback = accounts.find(
+        (a) => a.accountNumber !== acc.accountNumber
+      );
+      if (fallback) {
+        switchAccountNumber(
+          fallback.accountNumber,
+          fallback.server,
+          fallback.accountType,
+          fallback.clientName
+        );
+      }
+    }
+  };
+
   const handleOpenChartForSymbol = (symbol: string) => {
     setActiveSymbol(symbol);
     setActiveTab('charts');
@@ -201,6 +219,7 @@ export function TradingTerminal() {
               onSwitchAccount={(acc) =>
                 switchAccountNumber(acc.accountNumber, acc.server, acc.accountType, acc.clientName)
               }
+              onDeleteAccount={handleDeleteAccount}
               onDeposit={depositFunds}
               onResetAccount={resetDemoAccount}
             />
@@ -740,6 +759,7 @@ export function TradingTerminal() {
               onSwitchAccount={(acc) =>
                 switchAccountNumber(acc.accountNumber, acc.server, acc.accountType, acc.clientName)
               }
+              onDeleteAccount={handleDeleteAccount}
               onDeposit={depositFunds}
               onResetAccount={resetDemoAccount}
               isDesktopPanel
