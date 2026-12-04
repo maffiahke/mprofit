@@ -447,7 +447,11 @@ export function HistoryView({
                         {pos.side} {pos.volume.toFixed(2)}
                       </span>
                     </div>
-                    <div className="font-condensed text-[12px] font-bold text-[#757575] tabular-nums mt-0.5 leading-tight">
+                    <div
+                      className={`font-condensed text-[12px] font-normal tabular-nums mt-0.5 leading-tight ${
+                        pos.side === 'buy' ? 'text-[#1976d2]' : 'text-[#d32f2f]'
+                      }`}
+                    >
                       {pos.openPrice.toFixed(digits)} → {pos.closePrice.toFixed(digits)}
                     </div>
                   </div>
@@ -456,7 +460,7 @@ export function HistoryView({
                       {pos.closeTime}
                     </div>
                     <div
-                      className={`font-condensed text-[12.5px] font-bold leading-tight ${
+                      className={`font-condensed text-[12.5px] font-normal leading-tight ${
                         pos.profit >= 0 ? 'text-[#1976d2]' : 'text-[#d32f2f]'
                       }`}
                     >
@@ -500,7 +504,11 @@ export function HistoryView({
                           {ord.type}
                         </span>
                       </div>
-                      <div className="font-condensed text-[12px] font-bold text-[#757575] tabular-nums mt-0.5 leading-tight">
+                      <div
+                        className={`font-condensed text-[12px] font-normal tabular-nums mt-0.5 leading-tight ${
+                          isBuy ? 'text-[#1976d2]' : 'text-[#d32f2f]'
+                        }`}
+                      >
                         {filledVol.toFixed(2)} / {ord.volume.toFixed(2)} {priceText}
                       </div>
                     </div>
@@ -543,7 +551,15 @@ export function HistoryView({
                         </span>
                       )}
                     </div>
-                    <div className="font-condensed text-[12px] font-bold text-[#757575] tabular-nums mt-0.5 leading-tight">
+                    <div
+                      className={`font-condensed text-[12px] font-normal tabular-nums mt-0.5 leading-tight ${
+                        isBalance
+                          ? 'text-[#757575]'
+                          : deal.type === 'buy'
+                          ? 'text-[#1976d2]'
+                          : 'text-[#d32f2f]'
+                      }`}
+                    >
                       {isBalance
                         ? deal.profit >= 0
                           ? 'Deposit'
