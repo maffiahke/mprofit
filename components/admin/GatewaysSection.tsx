@@ -128,7 +128,7 @@ export function GatewaysSection({ gateways, busy, onAction }: GatewaysSectionPro
       {/* Gateway Table */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[680px] text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
                 <th className="py-3 px-5">Gateway</th>
@@ -219,11 +219,11 @@ export function GatewaysSection({ gateways, busy, onAction }: GatewaysSectionPro
       {/* Add Gateway Modal */}
       {showAddModal && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setShowAddModal(false)}
         >
           <div
-            className="w-full max-w-lg bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xl"
+            className="w-full max-w-lg max-h-[88vh] overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -383,11 +383,11 @@ export function GatewaysSection({ gateways, busy, onAction }: GatewaysSectionPro
       {/* Edit Gateway Modal */}
       {editingGateway && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setEditingGateway(null)}
         >
           <div
-            className="w-full max-w-md bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xl"
+            className="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">

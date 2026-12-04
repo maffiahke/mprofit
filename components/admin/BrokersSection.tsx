@@ -921,7 +921,7 @@ export function BrokersSection({
 
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full min-w-[720px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     <th className="py-3 px-5">Trader &amp; Account</th>
@@ -1121,7 +1121,7 @@ export function BrokersSection({
 
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full min-w-[720px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     <th className="py-3 px-5">Server &amp; Broker</th>
@@ -1628,7 +1628,7 @@ export function BrokersSection({
       {/* ========================================================================= */}
       {quickBalanceUser && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setQuickBalanceUser(null)}
         >
           <div
@@ -1883,11 +1883,11 @@ export function BrokersSection({
       {/* ========================================================================= */}
       {editingBroker && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setEditingBroker(null)}
         >
           <div
-            className="w-full max-w-md bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xl"
+            className="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">

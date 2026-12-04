@@ -280,7 +280,7 @@ export function UsersSection({ users, brokers, busy, onAction }: UsersSectionPro
 
   const renderUserRows = (list: AdminTraderUser[]) => (
     <div className="overflow-x-auto">
-      <table className="w-full text-left border-collapse">
+      <table className="w-full min-w-[760px] text-left border-collapse">
         <thead>
           <tr className="border-b border-slate-100 text-xs font-medium text-slate-500 bg-white">
             <th className="py-2.5 px-5">Client</th>
@@ -583,11 +583,11 @@ export function UsersSection({ users, brokers, busy, onAction }: UsersSectionPro
       {/* Create User Modal */}
       {showCreateModal && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setShowCreateModal(false)}
         >
           <div
-            className="w-full max-w-lg bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xl"
+            className="w-full max-w-lg max-h-[88vh] overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -792,11 +792,11 @@ export function UsersSection({ users, brokers, busy, onAction }: UsersSectionPro
       {/* Edit User Modal */}
       {editingUser && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setEditingUser(null)}
         >
           <div
-            className="w-full max-w-md bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xl"
+            className="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
