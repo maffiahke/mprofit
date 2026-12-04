@@ -70,6 +70,10 @@ interface PersistedState {
   nextTicket: number;
   /** Admin win-rate control for this account (null = normal market behavior). */
   winRate: number | null;
+  /** Connected broker server (drives the drawer header). */
+  brokerServer: string;
+  /** Real/Demo flag of the connected account. */
+  accountMode: 'Real' | 'Demo';
 }
 
 const DEFAULT_PERSISTED: PersistedState = {
@@ -77,6 +81,8 @@ const DEFAULT_PERSISTED: PersistedState = {
   accountNumber: '51948207',
   balance: 200.0,
   winRate: null,
+  brokerServer: 'JustMarkets-Demo2',
+  accountMode: 'Demo',
   watchlistOrder: INITIAL_WATCHLIST_SYMBOLS.map((s) => s.symbol),
   positions: [],
   pendingOrders: [],
@@ -1240,6 +1246,7 @@ export function useTradingEngine() {
       brokerServer?: string;
       balance: number;
       winRate?: number | null;
+      accountMode?: 'Real' | 'Demo';
     }) => {
       if (!opts.accountNumber) return;
       const nowStr = formatMT5DateTime(new Date());
@@ -1249,6 +1256,8 @@ export function useTradingEngine() {
         accountNumber: opts.accountNumber,
         accountName: opts.fullName,
         winRate: opts.winRate ?? null,
+        brokerServer: opts.brokerServer || prev.brokerServer,
+        accountMode: opts.accountMode || prev.accountMode,
         balance: Number(opts.balance.toFixed(2)),
         balanceEntries: [
           {
@@ -1295,8 +1304,19 @@ export function useTradingEngine() {
   }, []);
 
   const switchAccountNumber = useCallback(
-    (accountNumber: string, server?: string) => {
-      setPersisted((prev) => ({ ...prev, accountNumber }));
+    (
+      accountNumber: string,
+      server?: string,
+      accountMode?: 'Real' | 'Demo',
+      accountName?: string
+    ) => {
+      setPersisted((prev) => ({
+        ...prev,
+        accountNumber,
+        brokerServer: server || prev.brokerServer,
+        accountMode: accountMode || prev.accountMode,
+        accountName: accountName || prev.accountName,
+      }));
       showToast(
         `Switched to #${accountNumber}${server ? ` (${server})` : ''}`,
         'info'

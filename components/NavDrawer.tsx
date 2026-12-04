@@ -160,8 +160,6 @@ export function NavDrawer({
   const unreadCount = mailbox.filter((m) => m.unread).length;
   const selectedMail = mailbox.find((m) => m.id === selectedMailId) || null;
 
-  const displayAccountNumber = accountNumber === '51948207' ? '2002333507' : accountNumber;
-
   return (
     <>
       {open && (
@@ -205,7 +203,7 @@ export function NavDrawer({
                     {accountName || 'Mwachala Jay'}
                   </div>
                   <div className="font-condensed text-[15px] font-normal text-[#757575] leading-tight truncate mt-0.5 hover:underline">
-                    {displayAccountNumber} - {brokerServer || 'JustMarkets-Demo2'}
+                    {accountNumber} - {brokerServer || 'JustMarkets-Demo2'}
                   </div>
 
                   <div className="flex items-center gap-3 mt-3.5">
@@ -508,7 +506,7 @@ export function NavDrawer({
             </div>
             <div className="p-4 space-y-2 font-mono text-[12px] text-slate-700 overflow-y-auto">
               <div>2026.12.02 08:31:45 · Network: connected to JustMarkets-Demo2</div>
-              <div>2026.12.02 08:31:45 · Account #{displayAccountNumber}: authorized (1:500)</div>
+              <div>2026.12.02 08:31:45 · Account #{accountNumber}: authorized (1:500)</div>
               <div>2026.12.02 08:31:45 · Balance: deposit 200.00 USD confirmed</div>
               <div>2026.12.02 09:14:44 · Market Watch: 9 symbols synchronized</div>
               <div>2026.12.02 11:22:14 · Chart AUDCAD.m M5 loaded (96 bars)</div>

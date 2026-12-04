@@ -83,6 +83,10 @@ export function TradingTerminal() {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [currentTrader, setCurrentTrader] = useState<AdminTraderUser | null>(null);
 
+  // The account currently connected to the engine — drives the drawer, header
+  // and messages metadata so they update the moment a new account logs in.
+  const activeAccount = accounts.find((a) => a.accountNumber === persisted.accountNumber);
+
   const handleTraderLoginSuccess = (trader: AdminTraderUser) => {
     setCurrentTrader(trader);
     // Connect the admin-registered account: name, number, funded balance, server
@@ -92,6 +96,7 @@ export function TradingTerminal() {
       brokerServer: trader.brokerServer,
       balance: typeof trader.balance === 'number' ? trader.balance : 0,
       winRate: trader.winRate ?? null,
+      accountMode: trader.accountMode,
     });
 
     setAccounts((prev) => {
@@ -136,9 +141,10 @@ export function TradingTerminal() {
         brokerServer: acc.server,
         balance: acc.balance,
         winRate: acc.winRate ?? null,
+        accountMode: acc.accountType,
       });
     } else {
-      switchAccountNumber(acc.accountNumber, acc.server);
+      switchAccountNumber(acc.accountNumber, acc.server, acc.accountType, acc.clientName);
     }
     setShowBrokersView(false);
     setShowAccountsView(true);
@@ -193,7 +199,7 @@ export function TradingTerminal() {
               onOpenDrawer={() => setDrawerOpen(true)}
               onOpenBrokers={() => setShowBrokersView(true)}
               onSwitchAccount={(acc) =>
-                switchAccountNumber(acc.accountNumber, acc.server)
+                switchAccountNumber(acc.accountNumber, acc.server, acc.accountType, acc.clientName)
               }
               onDeposit={depositFunds}
               onResetAccount={resetDemoAccount}
@@ -268,14 +274,14 @@ export function TradingTerminal() {
 
               {activeTab === 'messages' && (
                 <MessagesView
-                  accountName={currentTrader?.fullName || persisted.accountName}
-                  accountNumber={currentTrader?.accountNumber || persisted.accountNumber}
-                  brokerName={currentTrader?.brokerName || 'JustMarkets'}
-                  brokerServer={currentTrader?.brokerServer || 'JustMarkets-Demo2'}
-                  accountMode={currentTrader?.accountMode || 'Demo'}
+                  accountName={persisted.accountName || currentTrader?.fullName || ''}
+                  accountNumber={persisted.accountNumber}
+                  brokerName={currentTrader?.brokerName || activeAccount?.brokerCompany.replace(' Financial Services', '') || 'JustMarkets'}
+                  brokerServer={persisted.brokerServer || activeAccount?.server || 'JustMarkets-Demo2'}
+                  accountMode={persisted.accountMode || activeAccount?.accountType || 'Demo'}
                   balance={accountMetrics.balance}
                   equity={accountMetrics.equity}
-                  leverage={currentTrader?.leverage || '1:500'}
+                  leverage={activeAccount?.leverage || currentTrader?.leverage || '1:500'}
                   channels={persisted.channels}
                   onSendMessage={sendChannelMessage}
                   onCreateChannel={createChannel}
@@ -732,7 +738,7 @@ export function TradingTerminal() {
               onOpenDrawer={() => setDrawerOpen(true)}
               onOpenBrokers={() => setDesktopPane('brokers')}
               onSwitchAccount={(acc) =>
-                switchAccountNumber(acc.accountNumber, acc.server)
+                switchAccountNumber(acc.accountNumber, acc.server, acc.accountType, acc.clientName)
               }
               onDeposit={depositFunds}
               onResetAccount={resetDemoAccount}
@@ -768,10 +774,10 @@ export function TradingTerminal() {
       {/* Navigation Drawer */}
       <NavDrawer
         open={drawerOpen}
-        accountName={currentTrader?.fullName || persisted.accountName}
-        accountNumber={currentTrader?.accountNumber || persisted.accountNumber}
-        accountMode={currentTrader?.accountMode || 'Demo'}
-        brokerServer={currentTrader?.brokerServer}
+        accountName={persisted.accountName || currentTrader?.fullName || ''}
+        accountNumber={persisted.accountNumber}
+        accountMode={persisted.accountMode || activeAccount?.accountType || currentTrader?.accountMode || 'Demo'}
+        brokerServer={persisted.brokerServer || activeAccount?.server || currentTrader?.brokerServer}
         activeTab={activeTab}
         onClose={() => setDrawerOpen(false)}
         onSelectTab={(tab) => {

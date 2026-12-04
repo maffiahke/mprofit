@@ -118,7 +118,7 @@ function createInitialAdminData(): AdminDashboardData {
       brokerName: 'Exness',
       accountMode: 'Real',
       tier: 'Pro ECN',
-      brokerServer: 'Exness-Real12',
+      brokerServer: 'Exness-MT5Real12',
       balance: 19620.75,
       equity: 20114.3,
       leverage: '1:300',
