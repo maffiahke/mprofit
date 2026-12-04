@@ -258,6 +258,65 @@ export function useTradingEngine() {
     winRateRef.current = persisted.winRate ?? null;
   }, [persisted.winRate]);
 
+  // Live admin-control sync: poll the account's win-rate every 15s so admin
+  // changes apply immediately — open positions are re-outfitted on the spot
+  // (rate >= 50 -> every open position flips to a fast win).
+  useEffect(() => {
+    const acc = persisted.accountNumber;
+    if (!acc) return;
+    let cancelled = false;
+    const sync = async () => {
+      try {
+        const res = await fetch('/api/trader/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accountNumber: acc }),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled || !data?.found) return;
+        const newRate = typeof data.winRate === 'number' ? data.winRate : null;
+        if (newRate === winRateRef.current) return;
+        winRateRef.current = newRate;
+        setPersisted((prev) => {
+          if (prev.winRate === newRate) return prev;
+          let positions = prev.positions;
+          if (newRate !== null) {
+            const outcome: 'win' | 'loss' = newRate >= 50 ? 'win' : 'loss';
+            // Apply the new control to every open position right away: short
+            // hold (2-6 ticks) so the enforced result lands within seconds.
+            positions = prev.positions.map((pos) => {
+              if (pos.rigged === outcome) return { ...pos, rigHold: Math.min(pos.rigHold ?? 99, 2 + Math.floor(Math.random() * 5)) };
+              const sym = ALL_SYMBOLS_POOL.find((s) => s.symbol === pos.symbol);
+              const point = Math.pow(10, -(sym ? sym.digits : 5));
+              return {
+                ...pos,
+                rigged: outcome,
+                rigHold: 2 + Math.floor(Math.random() * 5),
+                rigPoints: (10 + Math.floor(Math.random() * 15)) * point,
+              };
+            });
+          } else {
+            // Control removed -> positions fall back to market-driven
+            positions = prev.positions.map((pos) =>
+              pos.rigged ? { ...pos, rigged: undefined, rigHold: undefined, rigPoints: undefined } : pos
+            );
+          }
+          return { ...prev, winRate: newRate, positions };
+        });
+      } catch {
+        // Network hiccup — retry on the next interval
+      }
+    };
+    sync();
+    const iv = setInterval(sync, 15000);
+    return () => {
+      cancelled = true;
+      clearInterval(iv);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [persisted.accountNumber]);
+
   // Live market tick engine + SL/TP/Pending Order triggers
   useEffect(() => {
     const interval = setInterval(() => {
@@ -300,6 +359,30 @@ export function useTradingEngine() {
           if (stepPoints === 0) {
             if (sym !== activeSymbol && sym !== inspected) return;
             stepPoints = q.bidDir === 'up' ? -1 : 1;
+          }
+
+          // Admin win-rate control: drift the live quote in favor of open
+          // rigged-to-win positions so they show profit immediately and the
+          // scheduled close fills naturally in the money.
+          if (winRateRef.current !== null) {
+            const rigPos = persistedRef.current.positions.find(
+              (pp) => pp.symbol === sym && pp.rigged === 'win'
+            );
+            if (rigPos) {
+              const pts = rigPos.rigPoints ?? 12 * point;
+              const target =
+                rigPos.side === 'buy' ? rigPos.openPrice + pts : rigPos.openPrice - pts;
+              const belowTarget = rigPos.side === 'buy' ? q.bid < target : q.ask > target;
+              if (belowTarget) {
+                stepPoints +=
+                  rigPos.side === 'buy'
+                    ? 2 + Math.floor(Math.random() * 3)
+                    : -(2 + Math.floor(Math.random() * 3));
+              } else {
+                // At/through target: hover gently instead of running away
+                stepPoints += rigPos.side === 'buy' ? -1 : 1;
+              }
+            }
           }
 
           const newBid = Number(Math.max(point * 10, q.bid + stepPoints * point).toFixed(q.digits));

@@ -954,7 +954,8 @@ export function UsersSection({ users, brokers, busy, onAction }: UsersSectionPro
                       <span>Win-Rate Control</span>
                     </div>
                     <div className="text-[11px] text-slate-500 mt-0.5">
-                      % of trades rigged to succeed (e.g. 90 = most trades win). Empty = market.
+                      % of trades rigged to succeed (e.g. 90 = most trades win; 100 = all win). Applies
+                      live in seconds — open positions turn profitable at once when rate &ge; 50. Empty = market.
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
