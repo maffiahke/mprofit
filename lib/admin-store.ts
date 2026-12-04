@@ -640,6 +640,64 @@ function createInitialAdminData(): AdminDashboardData {
     { label: '02 Dec', deposits: 170550, withdrawals: 55300, tradingVolumeMillions: 69.5 },
   ];
 
+  // Broker entities from the trader directory (PU Prime, HFM group, FP Markets,
+  // IC Markets group, FxPro group) — one live + one demo server each so
+  // accounts can be issued under them.
+  const entityServers: [string, string][] = [
+    ['PUPrime', 'puprime.com'],
+    ['PUPrimeTrading', 'puprime.com'],
+    ['HFMarketsGlobal', 'hfm.com'],
+    ['HFMarketsKE', 'hfm.com'],
+    ['HFMarketsSA', 'hfm.com'],
+    ['HFMarketsSC', 'hfm.com'],
+    ['HFMarketsEurope', 'hfm.com'],
+    ['HFMarketsMENA', 'hfm.com'],
+    ['HFMarketsUK', 'hfm.com'],
+    ['FPMarketsKE', 'fpmarkets.com'],
+    ['FPMarketsLtd', 'fpmarkets.com'],
+    ['ICMarketsKE', 'icmarkets.com'],
+    ['ICMENA', 'icmarkets.com'],
+    ['ICMarketsInternational', 'icmarkets.com'],
+    ['ICMarketsEU', 'icmarkets.com'],
+    ['GlobalDynamicMarkets', 'globaldynamicmarkets.com'],
+    ['GifxPrime', 'gifxprime.com'],
+    ['FxPro', 'fxpro.com'],
+    ['FXPROGlobal', 'fxpro.com'],
+    ['EFXPro', 'efxpro.com'],
+  ];
+  for (const [entity, base] of entityServers) {
+    brokers.push({
+      id: `brk-${entity.toLowerCase()}`,
+      brokerName: entity,
+      name: entity,
+      region: 'London LD4',
+      host: `${entity.toLowerCase()}.${base}`,
+      port: 443,
+      executionType: 'STP',
+      maxLeverage: '1:500',
+      spreadMarkupPoints: 2,
+      commissionPerLot: 0.0,
+      activeAccounts: 640,
+      isDemo: false,
+      status: 'online',
+    });
+    brokers.push({
+      id: `brk-${entity.toLowerCase()}-demo`,
+      brokerName: entity,
+      name: `${entity}-Demo`,
+      region: 'London LD4',
+      host: `demo.${entity.toLowerCase()}.${base}`,
+      port: 443,
+      executionType: 'STP',
+      maxLeverage: '1:500',
+      spreadMarkupPoints: 2,
+      commissionPerLot: 0.0,
+      activeAccounts: 210,
+      isDemo: true,
+      status: 'online',
+    });
+  }
+
   return {
     users,
     gateways,
