@@ -334,13 +334,13 @@ export function HistoryView({
               key={tab}
               type="button"
               onClick={() => setSubTab(tab)}
-              className={`py-2.5 font-condensed text-[14.5px] font-medium tracking-[0.02em] uppercase relative transition-colors ${
+              className={`py-2.5 font-condensed text-[13.5px] font-bold tracking-[0.03em] uppercase relative transition-colors ${
                 active ? 'text-[#111827]' : 'text-[#757575] hover:text-[#424242]'
               }`}
             >
               {tab}
               {active && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#1976d2]" />
+                <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#1976d2]" />
               )}
             </button>
           );
@@ -349,36 +349,36 @@ export function HistoryView({
 
       {/* Summary Ledger (matches Screenshot) */}
       {subTab === 'orders' ? (
-        <div className="px-3.5 py-2 space-y-[4px] border-b border-[#e0e0e0] tabular-nums shrink-0 bg-white">
+        <div className="px-4 py-2.5 space-y-[5px] border-b border-[#e0e0e0] tabular-nums shrink-0 bg-white">
           <div className="flex items-baseline">
-            <span className="text-[13.5px] font-normal text-[#000000]">Filled:</span>
+            <span className="text-[14px] font-bold text-[#000000]">Filled:</span>
             <span className="dotted-leader" />
-            <span className="font-condensed text-[13.5px] font-bold text-[#000000]">
+            <span className="font-condensed text-[14px] font-bold text-[#000000]">
               {ordersStats.filled}
             </span>
           </div>
           <div className="flex items-baseline">
-            <span className="text-[13.5px] font-normal text-[#000000]">Canceled:</span>
+            <span className="text-[14px] font-bold text-[#000000]">Canceled:</span>
             <span className="dotted-leader" />
-            <span className="font-condensed text-[13.5px] font-bold text-[#000000]">
+            <span className="font-condensed text-[14px] font-bold text-[#000000]">
               {ordersStats.canceled}
             </span>
           </div>
           <div className="flex items-baseline">
-            <span className="text-[13.5px] font-normal text-[#000000]">Total:</span>
+            <span className="text-[14px] font-bold text-[#000000]">Total:</span>
             <span className="dotted-leader" />
-            <span className="font-condensed text-[13.5px] font-bold text-[#000000]">
+            <span className="font-condensed text-[14px] font-bold text-[#000000]">
               {ordersStats.total}
             </span>
           </div>
         </div>
       ) : (
-        <div className="px-3.5 py-2 space-y-[4px] border-b border-[#e0e0e0] tabular-nums shrink-0 bg-white">
+        <div className="px-4 py-2.5 space-y-[5px] border-b border-[#e0e0e0] tabular-nums shrink-0 bg-white">
           <div className="flex items-baseline">
-            <span className="text-[13.5px] font-normal text-[#000000]">Profit:</span>
+            <span className="text-[14px] font-bold text-[#000000]">Profit:</span>
             <span className="dotted-leader" />
             <span
-              className={`font-condensed text-[13.5px] font-bold ${
+              className={`font-condensed text-[14px] font-bold ${
                 summary.profit >= 0 ? 'text-[#1976d2]' : 'text-[#d32f2f]'
               }`}
             >
@@ -386,37 +386,39 @@ export function HistoryView({
             </span>
           </div>
           <div className="flex items-baseline">
-            <span className="text-[13.5px] font-normal text-[#000000]">Deposit:</span>
+            <span className="text-[14px] font-bold text-[#000000]">Deposit:</span>
             <span className="dotted-leader" />
-            <span className="font-condensed text-[13.5px] font-bold text-[#000000]">
+            <span className="font-condensed text-[14px] font-bold text-[#000000]">
               {formatMT5GroupedNumber(summary.deposit)}
             </span>
           </div>
+          {summary.withdrawal !== 0 && (
+            <div className="flex items-baseline">
+              <span className="text-[14px] font-bold text-[#000000]">Withdrawal:</span>
+              <span className="dotted-leader" />
+              <span className="font-condensed text-[14px] font-bold text-[#000000]">
+                {formatMT5GroupedNumber(summary.withdrawal)}
+              </span>
+            </div>
+          )}
           <div className="flex items-baseline">
-            <span className="text-[13.5px] font-normal text-[#000000]">Withdrawal:</span>
+            <span className="text-[14px] font-bold text-[#000000]">Swap:</span>
             <span className="dotted-leader" />
-            <span className="font-condensed text-[13.5px] font-bold text-[#000000]">
-              {formatMT5GroupedNumber(summary.withdrawal)}
-            </span>
-          </div>
-          <div className="flex items-baseline">
-            <span className="text-[13.5px] font-normal text-[#000000]">Swap:</span>
-            <span className="dotted-leader" />
-            <span className="font-condensed text-[13.5px] font-bold text-[#000000]">
+            <span className="font-condensed text-[14px] font-bold text-[#000000]">
               {formatMT5GroupedNumber(summary.swap)}
             </span>
           </div>
           <div className="flex items-baseline">
-            <span className="text-[13.5px] font-normal text-[#000000]">Commission:</span>
+            <span className="text-[14px] font-bold text-[#000000]">Commission:</span>
             <span className="dotted-leader" />
-            <span className="font-condensed text-[13.5px] font-bold text-[#000000]">
+            <span className="font-condensed text-[14px] font-bold text-[#000000]">
               {formatMT5GroupedNumber(summary.commission)}
             </span>
           </div>
           <div className="flex items-baseline">
-            <span className="text-[13.5px] font-normal text-[#000000]">Balance:</span>
+            <span className="text-[14px] font-bold text-[#000000]">Balance:</span>
             <span className="dotted-leader" />
-            <span className="font-condensed text-[13.5px] font-bold text-[#000000]">
+            <span className="font-condensed text-[14px] font-bold text-[#000000]">
               {formatMT5GroupedNumber(summary.balance)}
             </span>
           </div>
@@ -435,9 +437,9 @@ export function HistoryView({
               filteredClosed.map((pos) => {
               const digits = quotesMap[pos.symbol]?.digits ?? 5;
               return (
-                <div key={pos.id} className="px-3.5 py-1.5 flex items-center justify-between">
+                <div key={pos.id} className="px-4 py-2.5 flex items-center justify-between">
                   <div>
-                    <div className="flex items-center gap-1.5 font-condensed text-[14px] leading-tight">
+                    <div className="flex items-center gap-1.5 font-condensed text-[15.5px] leading-tight">
                       <span className="font-bold text-[#000000]">{pos.symbol},</span>
                       <span
                         className={`font-medium ${
@@ -447,20 +449,16 @@ export function HistoryView({
                         {pos.side} {pos.volume.toFixed(2)}
                       </span>
                     </div>
-                    <div
-                      className={`font-condensed text-[12px] font-normal tabular-nums mt-0.5 leading-tight ${
-                        pos.side === 'buy' ? 'text-[#1976d2]' : 'text-[#d32f2f]'
-                      }`}
-                    >
+                    <div className="font-condensed text-[13px] font-normal text-[#757575] tabular-nums mt-0.5 leading-tight">
                       {pos.openPrice.toFixed(digits)} → {pos.closePrice.toFixed(digits)}
                     </div>
                   </div>
                   <div className="text-right tabular-nums">
-                    <div className="font-condensed text-[10.5px] font-normal text-[#757575] leading-tight">
+                    <div className="font-condensed text-[12px] font-normal text-[#757575] leading-tight">
                       {pos.closeTime}
                     </div>
                     <div
-                      className={`font-condensed text-[12.5px] font-normal leading-tight ${
+                      className={`font-condensed text-[13.5px] font-bold leading-tight ${
                         pos.profit >= 0 ? 'text-[#1976d2]' : 'text-[#d32f2f]'
                       }`}
                     >
@@ -490,9 +488,9 @@ export function HistoryView({
                 const priceText =
                   ord.price > 0 ? `at ${ord.price.toFixed(digits)}` : 'at market';
                 return (
-                  <div key={ord.id} className="px-3.5 py-1.5 flex items-center justify-between">
+                  <div key={ord.id} className="px-4 py-2.5 flex items-center justify-between">
                     <div>
-                      <div className="flex items-center gap-1.5 font-condensed text-[14px] leading-tight">
+                      <div className="flex items-center gap-1.5 font-condensed text-[15.5px] leading-tight">
                         {showSymbol && (
                           <span className="font-bold text-[#000000]">{ord.symbol},</span>
                         )}
@@ -504,16 +502,12 @@ export function HistoryView({
                           {ord.type}
                         </span>
                       </div>
-                      <div
-                        className={`font-condensed text-[12px] font-normal tabular-nums mt-0.5 leading-tight ${
-                          isBuy ? 'text-[#1976d2]' : 'text-[#d32f2f]'
-                        }`}
-                      >
+                      <div className="font-condensed text-[13px] font-normal text-[#757575] tabular-nums mt-0.5 leading-tight">
                         {filledVol.toFixed(2)} / {ord.volume.toFixed(2)} {priceText}
                       </div>
                     </div>
                     <div className="text-right tabular-nums">
-                      <div className="font-condensed text-[10.5px] font-normal text-[#757575] leading-tight">
+                      <div className="font-condensed text-[12px] font-normal text-[#757575] leading-tight">
                         {ord.time}
                       </div>
                       <div className="font-condensed text-[10.5px] font-bold uppercase text-[#757575] leading-tight">
@@ -534,9 +528,9 @@ export function HistoryView({
               const isBalance = deal.type === 'balance';
               const showProfit = isBalance || deal.direction === 'out';
               return (
-                <div key={deal.id} className="px-3.5 py-1.5 flex items-center justify-between">
+                <div key={deal.id} className="px-4 py-2.5 flex items-center justify-between">
                   <div>
-                    <div className="flex items-center gap-1.5 font-condensed text-[14px] leading-tight">
+                    <div className="flex items-center gap-1.5 font-condensed text-[15.5px] leading-tight">
                       <span className="font-bold text-[#000000]">
                         {deal.symbol}
                         {!isBalance ? ',' : ''}
@@ -551,15 +545,7 @@ export function HistoryView({
                         </span>
                       )}
                     </div>
-                    <div
-                      className={`font-condensed text-[12px] font-normal tabular-nums mt-0.5 leading-tight ${
-                        isBalance
-                          ? 'text-[#757575]'
-                          : deal.type === 'buy'
-                          ? 'text-[#1976d2]'
-                          : 'text-[#d32f2f]'
-                      }`}
-                    >
+                    <div className="font-condensed text-[13px] font-normal text-[#757575] tabular-nums mt-0.5 leading-tight">
                       {isBalance
                         ? deal.profit >= 0
                           ? 'Deposit'
@@ -568,12 +554,12 @@ export function HistoryView({
                     </div>
                   </div>
                   <div className="text-right tabular-nums">
-                    <div className="font-condensed text-[10.5px] font-normal text-[#757575] leading-tight">
+                    <div className="font-condensed text-[12px] font-normal text-[#757575] leading-tight">
                       {deal.time}
                     </div>
                     {showProfit && (
                       <div
-                        className={`font-condensed text-[12.5px] font-bold leading-tight ${
+                        className={`font-condensed text-[13.5px] font-bold leading-tight ${
                           deal.profit >= 0 ? 'text-[#1976d2]' : 'text-[#d32f2f]'
                         }`}
                       >
@@ -686,7 +672,7 @@ export function HistoryView({
                       <CalendarDays className="w-[17px] h-[17px] stroke-[1.9]" />
                     )}
                     {item.icon === '3months' && (
-                      <span className="font-condensed text-[13px] font-bold">3</span>
+                      <span className="font-condensed text-[13.5px] font-bold">3</span>
                     )}
                     {item.icon === 'custom' && (
                       <CalendarClock className="w-[17px] h-[17px] stroke-[1.9]" />
