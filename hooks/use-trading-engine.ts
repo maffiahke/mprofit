@@ -10,6 +10,7 @@ import {
   calculateProfitUSD,
   formatMT5DateTime,
   generateCandlesForSymbol,
+  isMarketOpenNow,
 } from '@/lib/market-data';
 import {
   BalanceEntry,
@@ -215,9 +216,13 @@ export function useTradingEngine() {
     setCountdownSec(timeframe === 'M5' ? 296 : Math.max(12, Math.floor(tfSec * 0.72)));
   }, [activeSymbol, timeframe]);
 
-  // 1-second bar countdown timer
+  // 1-second bar countdown timer (frozen while the market is closed)
   useEffect(() => {
     const timer = setInterval(() => {
+      const activeQ = quotesRef.current[activeSymbol];
+      if (activeQ && !isMarketOpenNow(activeQ.category, activeSymbol)) {
+        return; // Market closed: countdown & candles stay frozen
+      }
       setCountdownSec((prev) => {
         if (prev <= 1) {
           // Roll a new candle bar for active chart
@@ -354,6 +359,9 @@ export function useTradingEngine() {
         picks.forEach((sym) => {
           const q = next[sym];
           if (!q) return;
+          // Market closed: quote stays completely frozen (no ticks at all).
+          // Only BTC stays live on weekends.
+          if (!isMarketOpenNow(q.category, sym)) return;
           const point = Math.pow(10, -q.digits);
           let stepPoints = Math.floor((Math.random() - 0.49) * 8);
           if (stepPoints === 0) {
@@ -411,9 +419,12 @@ export function useTradingEngine() {
           };
         });
 
-        // Update live candle for active chart
+        // Update live candle for active chart (frozen while market closed)
         const activeQuote = next[activeSymbol];
-        if (activeQuote) {
+        const activeMarketOpen = activeQuote
+          ? isMarketOpenNow(activeQuote.category, activeSymbol)
+          : true;
+        if (activeQuote && activeMarketOpen) {
           const cKey = `${activeSymbol}_${timeframe}`;
           setCandlesMap((cPrev) => {
             const list = cPrev[cKey];
@@ -432,9 +443,9 @@ export function useTradingEngine() {
           });
         }
 
-        // Check Pending Orders & Position SL/TP hits
+        // Check Pending Orders & Position SL/TP hits (frozen while market closed)
         setPersisted((pState) => {
-          if (pState.positions.length === 0 && pState.pendingOrders.length === 0) {
+          if (!activeMarketOpen || (pState.positions.length === 0 && pState.pendingOrders.length === 0)) {
             return pState;
           }
 

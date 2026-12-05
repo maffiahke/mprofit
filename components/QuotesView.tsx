@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { SymbolQuote } from '@/types/trading';
-import { ALL_SYMBOLS_POOL, splitPriceForMT5 } from '@/lib/market-data';
+import { ALL_SYMBOLS_POOL, isMarketOpenNow, splitPriceForMT5 } from '@/lib/market-data';
 import { CurrencyFlags } from '@/components/CurrencyFlags';
 import { AddSymbolView } from '@/components/AddSymbolView';
 import { SymbolPropertiesView } from '@/components/SymbolPropertiesView';
@@ -190,6 +190,8 @@ export function QuotesView({
         {quotes.map((q, idx) => {
           const isPositive = q.changePoints >= 0;
           const isSelectedOnDesktop = isDesktopPanel && q.symbol === activeSymbol;
+          // Market closed: MT5 renders all figures neutral (no tick colours)
+          const rowOpen = isMarketOpenNow(q.category, q.symbol);
 
           return (
             <div
@@ -213,7 +215,15 @@ export function QuotesView({
                 <CurrencyFlags base={q.base} quote={q.quote} size="md" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 text-[12px] leading-tight tabular-nums">
-                    <span className={isPositive ? 'text-[#1570ef]' : 'text-[#dc2626]'}>
+                    <span
+                      className={
+                        !rowOpen
+                          ? 'text-[#818181]'
+                          : isPositive
+                          ? 'text-[#1570ef]'
+                          : 'text-[#dc2626]'
+                      }
+                    >
                       {isPositive ? '' : ''}
                       {q.changePct.toFixed(2)}%
                     </span>
@@ -275,13 +285,13 @@ export function QuotesView({
               ) : (
                 <div className="flex items-center gap-3.5 shrink-0">
                   <div className="text-right min-w-[78px]">
-                    <MT5PriceDisplay price={q.bid} digits={q.digits} dir={q.bidDir} />
+                    <MT5PriceDisplay price={q.bid} digits={q.digits} dir={rowOpen ? q.bidDir : 'neutral'} />
                     <div className="text-[11.5px] text-slate-500 tabular-nums mt-0.5">
                       L: {q.low.toFixed(q.digits)}
                     </div>
                   </div>
                   <div className="text-right min-w-[78px]">
-                    <MT5PriceDisplay price={q.ask} digits={q.digits} dir={q.askDir} />
+                    <MT5PriceDisplay price={q.ask} digits={q.digits} dir={rowOpen ? q.askDir : 'neutral'} />
                     <div className="text-[11.5px] text-slate-500 tabular-nums mt-0.5">
                       H: {q.high.toFixed(q.digits)}
                     </div>
@@ -318,7 +328,9 @@ export function QuotesView({
                   <div className="flex items-center gap-1.5 text-[12px] leading-tight tabular-nums">
                     <span
                       className={
-                        selectedRowQuote.changePoints >= 0
+                        !isMarketOpenNow(selectedRowQuote.category, selectedRowQuote.symbol)
+                          ? 'text-[#818181]'
+                          : selectedRowQuote.changePoints >= 0
                           ? 'text-[#1570ef]'
                           : 'text-[#dc2626]'
                       }
@@ -347,7 +359,11 @@ export function QuotesView({
                   <MT5PriceDisplay
                     price={selectedRowQuote.bid}
                     digits={selectedRowQuote.digits}
-                    dir={selectedRowQuote.bidDir}
+                    dir={
+                      isMarketOpenNow(selectedRowQuote.category, selectedRowQuote.symbol)
+                        ? selectedRowQuote.bidDir
+                        : 'neutral'
+                    }
                   />
                   <div className="text-[11px] text-slate-500 tabular-nums mt-0.5">
                     L: {selectedRowQuote.low.toFixed(selectedRowQuote.digits)}
@@ -357,7 +373,11 @@ export function QuotesView({
                   <MT5PriceDisplay
                     price={selectedRowQuote.ask}
                     digits={selectedRowQuote.digits}
-                    dir={selectedRowQuote.askDir}
+                    dir={
+                      isMarketOpenNow(selectedRowQuote.category, selectedRowQuote.symbol)
+                        ? selectedRowQuote.askDir
+                        : 'neutral'
+                    }
                   />
                   <div className="text-[11px] text-slate-500 tabular-nums mt-0.5">
                     H: {selectedRowQuote.high.toFixed(selectedRowQuote.digits)}

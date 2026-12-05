@@ -1,6 +1,7 @@
 import {
   Candle,
   Channel,
+  SymbolCategory,
   SymbolQuote,
   Timeframe,
 } from '@/types/trading';
@@ -247,6 +248,26 @@ export const TIMEFRAME_SECONDS: Record<Timeframe, number> = {
   W1: 604800,
   MN: 2592000,
 };
+
+/**
+ * Returns true when the instrument's market is currently open.
+ * BTC trades 24/7 (also on weekends). Every other instrument (Forex, Metals,
+ * Oil, Indices, Shares, other crypto) follows the standard broker week:
+ * open Mon 00:00 UTC through Fri 21:00 UTC, then closed until Sunday 21:00 UTC.
+ */
+export function isMarketOpenNow(
+  category: SymbolCategory,
+  symbol = '',
+  now: Date = new Date()
+): boolean {
+  if (/^BTC/i.test(symbol)) return true;
+  const day = now.getUTCDay();
+  const hourFrac = now.getUTCHours() + now.getUTCMinutes() / 60;
+  if (day === 6) return false; // Saturday
+  if (day === 0) return hourFrac >= 21; // Sunday: reopens 21:00 UTC
+  if (day === 5) return hourFrac < 21; // Friday: closes 21:00 UTC
+  return true;
+}
 
 export interface SplitPrice {
   prefix: string;

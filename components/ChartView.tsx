@@ -24,7 +24,7 @@ import {
   SymbolQuote,
   Timeframe,
 } from '@/types/trading';
-import { calculateMarginUSD, splitPriceForMT5 } from '@/lib/market-data';
+import { calculateMarginUSD, isMarketOpenNow, splitPriceForMT5 } from '@/lib/market-data';
 
 interface ChartViewProps {
   quote: SymbolQuote;
@@ -171,6 +171,17 @@ export function ChartView({
     setPendingPrice(base.toFixed(quote.digits));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showPendingBar, pendingType, quote.symbol, quote.ask, quote.bid, quote.digits]);
+
+  // Market session status ("Market closed" black status, MT5 weekend hours)
+  const [marketOpen, setMarketOpen] = useState<boolean>(() =>
+    isMarketOpenNow(quote.category, quote.symbol)
+  );
+  useEffect(() => {
+    const update = () => setMarketOpen(isMarketOpenNow(quote.category, quote.symbol));
+    update();
+    const t = setInterval(update, 1000);
+    return () => clearInterval(t);
+  }, [quote.category, quote.symbol]);
 
   const [crosshairActive, setCrosshairActive] = useState<boolean>(false);
   const pillGradientId = `pill-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -461,9 +472,9 @@ export function ChartView({
       const priceVal = yMax - ratio * (yMax - yMin);
 
       if (showGrid) {
-        ctx.strokeStyle = '#ececec';
+        ctx.strokeStyle = '#e7e7e7';
         ctx.lineWidth = 1;
-        ctx.setLineDash([]);
+        ctx.setLineDash([3, 3]);
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(plotW, y);
@@ -483,9 +494,9 @@ export function ChartView({
       if (i % labelEvery === 3 || (slice.length < 15 && i % 3 === 0)) {
         const x = (i + 0.5) * slotW;
         if (showGrid) {
-          ctx.strokeStyle = '#ececec';
+          ctx.strokeStyle = '#e7e7e7';
           ctx.lineWidth = 1;
-          ctx.setLineDash([]);
+          ctx.setLineDash([3, 3]);
           ctx.beginPath();
           ctx.moveTo(x, mainTop);
           ctx.lineTo(x, height - axisBottom);
@@ -546,14 +557,14 @@ export function ChartView({
       drawLine(indicatorSeries.bbLower, 'rgba(99, 102, 241, 0.75)');
     }
 
-    // Draw Candlesticks - MT5 "Green/Red on White" scheme:
-    // bullish = hollow white body with green border, bearish = solid red body
+    // Draw Candlesticks - MT5 mobile "Green/Red on White" scheme
+    // (teal #23a497 / red #ed524e sampled from the reference screenshot)
     const candleW = Math.max(2, Math.min(28, slotW * 0.66));
     for (let i = 0; i < slice.length; i++) {
       const c = slice[i];
       const xCenter = (i + 0.5) * slotW;
       const isBull = c.close >= c.open;
-      const color = isBull ? '#00a651' : '#ee3b30';
+      const color = isBull ? '#23a497' : '#ed524e';
 
       const yHigh = priceToY(c.high);
       const yLow = priceToY(c.low);
@@ -568,21 +579,12 @@ export function ChartView({
       ctx.lineTo(xCenter, yLow);
       ctx.stroke();
 
-      // Body
+      // Body (solid, matching MT5 mobile)
       const bodyTop = Math.min(yOpen, yClose);
       const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
       const bodyLeft = xCenter - candleW / 2;
-      if (isBull) {
-        // hollow body: background fill + green border
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(bodyLeft, bodyTop, candleW, bodyH);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(bodyLeft + 0.5, bodyTop + 0.5, candleW - 1, Math.max(1, bodyH - 1));
-      } else {
-        ctx.fillStyle = color;
-        ctx.fillRect(bodyLeft, bodyTop, candleW, bodyH);
-      }
+      ctx.fillStyle = color;
+      ctx.fillRect(bodyLeft, bodyTop, candleW, bodyH);
     }
 
     // Draw SMA 20 & EMA 50 overlays
@@ -694,10 +696,10 @@ export function ChartView({
     // Restore clipping after overlays & position lines
     ctx.restore();
 
-    // Draw Live Ask line (Red) & Right Axis Tag
+    // Draw Live Ask line (soft red, like MT5 mobile) & Right Axis Tag
     const yAsk = Math.max(mainTop + 10, Math.min(mainTop + plotH - 10, priceToY(quote.ask)));
     if (showAskLine) {
-      ctx.strokeStyle = '#ee3b30';
+      ctx.strokeStyle = 'rgba(237, 82, 78, 0.55)';
       ctx.lineWidth = 1;
       ctx.setLineDash([]);
       ctx.beginPath();
@@ -705,7 +707,7 @@ export function ChartView({
       ctx.lineTo(plotW, yAsk);
       ctx.stroke();
 
-      ctx.fillStyle = '#ee3b30';
+      ctx.fillStyle = '#ed534c';
       ctx.fillRect(plotW + 1, yAsk - 9, axisRight - 2, 18);
       ctx.fillStyle = '#ffffff';
       ctx.font = `600 12px ${canvasFont}`;
@@ -714,26 +716,34 @@ export function ChartView({
       ctx.fillText(quote.ask.toFixed(quote.digits), plotW + 5, yAsk);
     }
 
-    // Draw Live Bid line (Teal Green) & Right Axis Tag with Countdown
+    // Draw Live Bid line (teal) & Right Axis Tag. While the market is closed
+    // the tag shrinks to the price only — no ticking countdown.
     const yBidRaw = priceToY(quote.bid);
     let yBid = Math.max(mainTop + 15, Math.min(mainTop + plotH - 16, yBidRaw));
     if (Math.abs(yBid - yAsk) < 26) {
       yBid = yAsk + 26;
     }
-    ctx.strokeStyle = '#00a651';
+    ctx.strokeStyle = '#22a69a';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, yBidRaw);
     ctx.lineTo(plotW, yBidRaw);
     ctx.stroke();
 
-    ctx.fillStyle = '#00a651';
-    ctx.fillRect(plotW + 1, yBid - 14, axisRight - 2, 28);
+    const bidTagH = marketOpen ? 28 : 18;
+    ctx.fillStyle = '#22a398';
+    ctx.fillRect(plotW + 1, yBid - bidTagH / 2, axisRight - 2, bidTagH);
     ctx.fillStyle = '#ffffff';
     ctx.font = `600 12px ${canvasFont}`;
-    ctx.fillText(quote.bid.toFixed(quote.digits), plotW + 5, yBid - 6);
-    ctx.font = `500 11.5px ${canvasFont}`;
-    ctx.fillText(formatCountdown(countdownSec), plotW + 5, yBid + 7);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    if (marketOpen) {
+      ctx.fillText(quote.bid.toFixed(quote.digits), plotW + 5, yBid - 6);
+      ctx.font = `500 11.5px ${canvasFont}`;
+      ctx.fillText(formatCountdown(countdownSec), plotW + 5, yBid + 7);
+    } else {
+      ctx.fillText(quote.bid.toFixed(quote.digits), plotW + 5, yBid);
+    }
 
     // Draw RSI(14) Sub-pane if enabled
     if (indicators.rsi14) {
@@ -819,6 +829,7 @@ export function ChartView({
     crosshairPos,
     indicatorSeries,
     indicators,
+    marketOpen,
     panOffset,
     priceLines,
     quote,
@@ -908,21 +919,19 @@ export function ChartView({
     const yMax = midP + halfSpan;
     const yMin = midP - halfSpan;
 
-    if (!isYAxis && !isXAxis) {
-      tapCandidateRef.current = {
-        pointerId: e.pointerId,
-        clientX: e.clientX,
-        clientY: e.clientY,
-        localX: x,
-        localY: y,
-        rectWidth: rect.width,
-        rectHeight: rect.height,
-        yMax,
-        yMin,
-      };
-    } else {
-      tapCandidateRef.current = null;
-    }
+    // Any tap on the chart (plot area, price scale or time axis) opens the
+    // MT5 radial wheel menu on release.
+    tapCandidateRef.current = {
+      pointerId: e.pointerId,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      localX: x,
+      localY: y,
+      rectWidth: rect.width,
+      rectHeight: rect.height,
+      yMax,
+      yMin,
+    };
 
     dragRef.current = {
       mode: isYAxis ? 'y-stretch' : isXAxis ? 'x-stretch' : 'pan',
@@ -951,7 +960,7 @@ export function ChartView({
         e.clientX - tapCandidateRef.current.clientX,
         e.clientY - tapCandidateRef.current.clientY
       );
-      if (moved > 6) {
+      if (moved > 12) {
         tapCandidateRef.current = null;
       }
     }
@@ -1296,14 +1305,20 @@ export function ChartView({
           </div>
       </header>
 
-      {/* One-Click Trading Bar (SELL bid | volume | BUY ask) */}
+      {/* One-Click Trading Bar (SELL bid | volume | BUY ask) — grayed &
+          disabled while the market is closed, exactly like MT5 mobile */}
       {showOneClick && (
         <div className="shrink-0 flex items-stretch h-[42px]">
           {/* SELL (bid) */}
           <button
             type="button"
             onClick={() => onQuickTrade('sell', lot)}
-            className="flex-1 min-w-0 bg-[#e5483d] active:bg-[#c93a30] text-white pl-3 pr-1 py-[5px] flex flex-col items-start justify-between transition-colors"
+            disabled={!marketOpen}
+            className={`flex-1 min-w-0 text-white pl-3 pr-1 py-[5px] flex flex-col items-start justify-between transition-colors ${
+              marketOpen
+                ? 'bg-[#e5483d] active:bg-[#c93a30]'
+                : 'bg-[#a9a9a9] cursor-not-allowed'
+            }`}
             aria-label={`Sell ${quote.symbol} at market`}
           >
             <span className="text-[8.5px] font-bold tracking-[0.1em] opacity-90 leading-none">SELL</span>
@@ -1347,7 +1362,12 @@ export function ChartView({
           <button
             type="button"
             onClick={() => onQuickTrade('buy', lot)}
-            className="flex-1 min-w-0 bg-[#2979e8] active:bg-[#1f63c4] text-white pl-3 pr-1 py-[5px] flex flex-col items-start justify-between transition-colors"
+            disabled={!marketOpen}
+            className={`flex-1 min-w-0 text-white pl-3 pr-1 py-[5px] flex flex-col items-start justify-between transition-colors ${
+              marketOpen
+                ? 'bg-[#2979e8] active:bg-[#1f63c4]'
+                : 'bg-[#a9a9a9] cursor-not-allowed'
+            }`}
             aria-label={`Buy ${quote.symbol} at market`}
           >
             <span className="text-[8.5px] font-bold tracking-[0.1em] opacity-90 leading-none">BUY</span>
@@ -1383,7 +1403,7 @@ export function ChartView({
             </button>
 
             {showSymbolMenu && (
-              <div className="absolute top-7 left-0 bg-white border border-slate-300 rounded-sm shadow-[0_10px_30px_rgba(15,23,42,0.22)] py-0 z-40 min-w-[150px] max-h-64 overflow-y-auto">
+              <div className="absolute top-full left-0 bg-white border border-slate-300 rounded-sm shadow-[0_10px_30px_rgba(15,23,42,0.22)] py-0 z-40 w-max max-h-[248px] overflow-y-auto flex flex-col items-stretch">
                 {allQuotes.map((item) => (
                   <button
                     key={item.symbol}
@@ -1392,7 +1412,7 @@ export function ChartView({
                       onChangeSymbol(item.symbol);
                       setShowSymbolMenu(false);
                     }}
-                    className={`w-full px-3.5 py-[7px] text-left font-condensed text-[15px] font-bold tracking-wide transition-colors text-[#1570ef] hover:bg-[#e8f0fe] ${
+                    className={`w-full whitespace-nowrap px-2 py-[3px] text-left font-condensed text-[12px] font-bold tracking-wide transition-colors text-[#1570ef] hover:bg-[#e8f0fe] ${
                       item.symbol === quote.symbol ? 'bg-[#e8f0fe]' : 'bg-white'
                     }`}
                   >
@@ -1405,6 +1425,11 @@ export function ChartView({
           <div className="text-[12.5px] text-slate-800 px-1 leading-tight">
             {quote.description}
           </div>
+          {!marketOpen && (
+            <div className="text-[12.5px] text-black px-1 leading-tight">
+              Market closed
+            </div>
+          )}
           {inspectedCandle && (
             <div className="mt-1 px-1.5 py-0.5 rounded bg-slate-900/90 text-white text-[11.5px] font-condensed tabular-nums inline-flex items-center gap-2">
               <span>O:{inspectedCandle.open.toFixed(quote.digits)}</span>

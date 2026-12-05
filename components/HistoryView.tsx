@@ -437,7 +437,7 @@ export function HistoryView({
               filteredClosed.map((pos) => {
               const digits = quotesMap[pos.symbol]?.digits ?? 5;
               return (
-                <div key={pos.id} className="px-4 py-1.5 flex items-center justify-between">
+                <div key={pos.id} className="px-4 py-2 flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-1.5 font-condensed text-[19px] leading-[1.05]">
                       <span className="font-bold text-[#000000]">{pos.symbol},</span>
@@ -449,7 +449,7 @@ export function HistoryView({
                         {pos.side} {pos.volume.toFixed(2)}
                       </span>
                     </div>
-                    <div className="font-condensed text-[16px] font-normal text-[#757575] tabular-nums mt-0 leading-[1.1]">
+                    <div className="font-condensed text-[16.5px] font-bold text-[#6d6d6d] tabular-nums mt-0 leading-[1.1]">
                       {pos.openPrice.toFixed(digits)} → {pos.closePrice.toFixed(digits)}
                     </div>
                   </div>
@@ -458,7 +458,7 @@ export function HistoryView({
                       {pos.closeTime}
                     </div>
                     <div
-                      className={`font-condensed text-[16.5px] font-bold leading-[1.15] ${
+                      className={`font-condensed text-[16px] font-bold leading-[1.15] ${
                         pos.profit >= 0 ? 'text-[#1976d2]' : 'text-[#d32f2f]'
                       }`}
                     >
@@ -488,7 +488,7 @@ export function HistoryView({
                 const priceText =
                   ord.price > 0 ? `at ${ord.price.toFixed(digits)}` : 'at market';
                 return (
-                  <div key={ord.id} className="px-4 py-1.5 flex items-center justify-between">
+                  <div key={ord.id} className="px-4 py-2 flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-1.5 font-condensed text-[19px] leading-[1.05]">
                         {showSymbol && (
@@ -502,7 +502,7 @@ export function HistoryView({
                           {ord.type}
                         </span>
                       </div>
-                      <div className="font-condensed text-[16px] font-normal text-[#757575] tabular-nums mt-0 leading-[1.1]">
+                      <div className="font-condensed text-[16.5px] font-bold text-[#6d6d6d] tabular-nums mt-0 leading-[1.1]">
                         {filledVol.toFixed(2)} / {ord.volume.toFixed(2)} {priceText}
                       </div>
                     </div>
@@ -528,7 +528,7 @@ export function HistoryView({
               const isBalance = deal.type === 'balance';
               const showProfit = isBalance || deal.direction === 'out';
               return (
-                <div key={deal.id} className="px-4 py-1.5 flex items-center justify-between">
+                <div key={deal.id} className="px-4 py-2 flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-1.5 font-condensed text-[19px] leading-[1.05]">
                       <span className="font-bold text-[#000000]">
@@ -545,7 +545,7 @@ export function HistoryView({
                         </span>
                       )}
                     </div>
-                    <div className="font-condensed text-[16px] font-normal text-[#757575] tabular-nums mt-0 leading-[1.1]">
+                    <div className="font-condensed text-[16.5px] font-bold text-[#6d6d6d] tabular-nums mt-0 leading-[1.1]">
                       {isBalance
                         ? deal.profit >= 0
                           ? 'Deposit'
@@ -559,7 +559,7 @@ export function HistoryView({
                     </div>
                     {showProfit && (
                       <div
-                        className={`font-condensed text-[16.5px] font-bold leading-[1.15] ${
+                        className={`font-condensed text-[16px] font-bold leading-[1.15] ${
                           deal.profit >= 0 ? 'text-[#1976d2]' : 'text-[#d32f2f]'
                         }`}
                       >
@@ -659,7 +659,7 @@ export function HistoryView({
                     setPeriodFilter(selected ? 'all' : item.key);
                     setShowPeriodMenu(false);
                   }}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors"
+                  className="w-full flex items-center gap-2.5 px-2.5 h-[52px] text-left hover:bg-slate-50 active:bg-slate-100 transition-colors"
                 >
                   <span className="w-8 h-8 rounded bg-[#f5f5f5] flex items-center justify-center text-[#616161] shrink-0">
                     {item.icon === 'today' && (
@@ -678,15 +678,13 @@ export function HistoryView({
                       <CalendarClock className="w-[17px] h-[17px] stroke-[1.9]" />
                     )}
                   </span>
-                  <span className="flex-1 min-w-0">
+                  <span className="flex-1 min-w-0 flex flex-col justify-center">
                     <span className="block font-condensed text-[15.5px] font-bold text-[#212121] leading-tight">
                       {item.label}
                     </span>
-                    {item.range && (
-                      <span className="block font-condensed text-[12.5px] text-[#757575] leading-tight mt-0.5 tabular-nums">
-                        {item.range}
-                      </span>
-                    )}
+                    <span className="block font-condensed text-[12.5px] text-[#757575] leading-tight mt-0.5 tabular-nums">
+                      {item.range ?? '\u00A0'}
+                    </span>
                   </span>
                   {selected && <Check className="w-[18px] h-[18px] text-[#1976d2]" />}
                 </button>
