@@ -250,6 +250,22 @@ export const TIMEFRAME_SECONDS: Record<Timeframe, number> = {
 };
 
 /**
+ * Deep history buffer per timeframe so the chart can be scrolled horizontally
+ * back through previous dates up to the current date/time.
+ */
+export const HISTORY_BARS: Record<Timeframe, number> = {
+  M1: 2000, // ~33 hours
+  M5: 1728, // ~6 days
+  M15: 1152, // ~12 days
+  M30: 960, // ~20 days
+  H1: 720, // ~30 days
+  H4: 540, // ~90 days
+  D1: 380, // ~1.5 years
+  W1: 260, // ~5 years
+  MN: 120, // 10 years
+};
+
+/**
  * Returns true when the instrument's market is currently open.
  * BTC trades 24/7 (also on weekends). Every other instrument (Forex, Metals,
  * Oil, Indices, Shares, other crypto) follows the standard broker week:

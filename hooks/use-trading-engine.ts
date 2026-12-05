@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ALL_SYMBOLS_POOL,
+  HISTORY_BARS,
   INITIAL_CHANNELS,
   INITIAL_WATCHLIST_SYMBOLS,
   TIMEFRAME_SECONDS,
@@ -208,7 +209,7 @@ export function useTradingEngine() {
       if (!quote) return prev;
       return {
         ...prev,
-        [key]: generateCandlesForSymbol(quote, timeframe, 96),
+        [key]: generateCandlesForSymbol(quote, timeframe, HISTORY_BARS[timeframe]),
       };
     });
     // Reset countdown to a realistic bar remainder when switching timeframe
@@ -686,7 +687,7 @@ export function useTradingEngine() {
 
   const activeCandles = useMemo(() => {
     const key = `${activeQuote.symbol}_${timeframe}`;
-    return candlesMap[key] || generateCandlesForSymbol(activeQuote, timeframe, 96);
+    return candlesMap[key] || generateCandlesForSymbol(activeQuote, timeframe, HISTORY_BARS[timeframe]);
   }, [candlesMap, activeQuote, timeframe]);
 
   // Live account metrics

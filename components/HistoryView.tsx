@@ -635,7 +635,7 @@ export function HistoryView({
             onClick={() => setShowPeriodMenu(false)}
             aria-hidden
           />
-          <div className="fixed top-[58px] right-2 z-50 w-[236px] bg-white rounded-lg border border-[#e0e0e0] shadow-[0_6px_24px_rgba(0,0,0,0.22)] overflow-hidden py-1">
+          <div className="fixed top-[58px] right-2 z-50 w-[132px] bg-white rounded-md border border-[#e0e0e0] shadow-[0_6px_24px_rgba(0,0,0,0.22)] overflow-hidden py-0 font-condensed">
             {periodItems.map((item) => {
               const selected = periodFilter === item.key;
               return (
@@ -659,34 +659,34 @@ export function HistoryView({
                     setPeriodFilter(selected ? 'all' : item.key);
                     setShowPeriodMenu(false);
                   }}
-                  className="w-full flex items-center gap-2.5 px-2.5 h-[52px] text-left hover:bg-slate-50 active:bg-slate-100 transition-colors"
+                  className="w-full flex items-center gap-1.5 px-1.5 h-[30px] text-left hover:bg-slate-50 active:bg-slate-100 transition-colors"
                 >
-                  <span className="w-8 h-8 rounded bg-[#f5f5f5] flex items-center justify-center text-[#616161] shrink-0">
+                  <span className="w-5 h-5 rounded-[4px] bg-[#f5f5f5] flex items-center justify-center text-[#616161] shrink-0">
                     {item.icon === 'today' && (
-                      <CalendarDays className="w-[17px] h-[17px] stroke-[1.9]" />
+                      <CalendarDays className="w-[11px] h-[11px] stroke-[2]" />
                     )}
                     {item.icon === 'week' && (
-                      <CalendarRange className="w-[17px] h-[17px] stroke-[1.9]" />
+                      <CalendarRange className="w-[11px] h-[11px] stroke-[2]" />
                     )}
                     {item.icon === 'month' && (
-                      <CalendarDays className="w-[17px] h-[17px] stroke-[1.9]" />
+                      <CalendarDays className="w-[11px] h-[11px] stroke-[2]" />
                     )}
                     {item.icon === '3months' && (
-                      <span className="font-condensed text-[13.5px] font-bold">3</span>
+                      <span className="font-condensed text-[9.5px] font-bold leading-none">3</span>
                     )}
                     {item.icon === 'custom' && (
-                      <CalendarClock className="w-[17px] h-[17px] stroke-[1.9]" />
+                      <CalendarClock className="w-[11px] h-[11px] stroke-[2]" />
                     )}
                   </span>
-                  <span className="flex-1 min-w-0 flex flex-col justify-center">
-                    <span className="block font-condensed text-[15.5px] font-bold text-[#212121] leading-tight">
+                  <span className="flex-1 min-w-0 flex flex-col justify-center leading-none">
+                    <span className="block text-[11.5px] font-bold text-[#212121] tracking-[-0.02em]">
                       {item.label}
                     </span>
-                    <span className="block font-condensed text-[12.5px] text-[#757575] leading-tight mt-0.5 tabular-nums">
+                    <span className="block text-[9px] text-[#757575] tracking-[-0.02em] mt-[2px] tabular-nums">
                       {item.range ?? '\u00A0'}
                     </span>
                   </span>
-                  {selected && <Check className="w-[18px] h-[18px] text-[#1976d2]" />}
+                  {selected && <Check className="w-[13px] h-[13px] text-[#1976d2] shrink-0" />}
                 </button>
               );
             })}
